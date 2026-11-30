@@ -59,7 +59,7 @@ Consider the following scenario: Two researchers submit a mixture of small and l
 
 Normally, the submitted job should reach an available worker, finish, and return its result. The proposed investigation asks whether sharing queue and worker information can improve that sequence: the dispatcher could favor a service with available capacity, and a coordinator could move an idle worker to the busier service. If all workers are occupied, the service would need a clear limit on how much additional work it accepts.
 
-![Researchers submit jobs to a dispatcher and two processing services. An administrator monitors queues and worker assignments.][image1]
+![Researchers submit jobs to a dispatcher and two processing services. An administrator monitors queues and worker assignments.](workflow.png)
 
 Figure 1\. Starting workflow for the research-group use case. Routing and worker allocation are separate decisions. The project investigates sharing information between them. The image shows the system context.
 
@@ -210,7 +210,7 @@ Least-connected routing is another established approach described by NGINX \[2\]
 
 Figure 1 in Section 1 shows the context. A researcher submits a list and retrieves its numerical summary. An administrator reads the run report. Inside the prototype boundary, one coordinator and four worker processes communicate on one machine through local HTTP requests. Services A and B are logical processing groups. Each has a waiting queue owned by the coordinator and an assignment of worker processes.
 
-![The coordinator manages both queues and assigns workers. Workers claim jobs and report their results.][image2]
+![The coordinator manages both queues and assigns workers. Workers claim jobs and report their results.](architecture.png)
 
 *Figure 2\. The coordinator owns the queues and worker assignments. The arrows show how workers request jobs and report results.*
 
