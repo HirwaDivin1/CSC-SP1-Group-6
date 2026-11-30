@@ -1,15 +1,13 @@
-
 # B05 – Distributed Criminal Case Document Storage, Access, and Failure Recovery
 
-Student: Kapil Tamang  
-Project: B05 – Resilient Case Management Services  
-Last updated: November 23, 2026
-Document status: Assignment 3 draft (Assignment 2 feedback incorporated)
-
+**Student:** Kapil Tamang  
+**Project:** B05 – Resilient Case Management Services  
+**Last updated:** November 29, 2026  
+**Document status:** Assignment 4 design draft (prior feedback incorporated)
 
 ## Progress Note
 
-For Assignment 3, I selected the two-node replicated storage design after comparing it with a single-node baseline. I defined the main architecture, component responsibilities, and document retrieval interface. I also reviewed my professor's Assignment 2 feedback and revised the requirements to address unclear behavior and testing conditions. I added a conflict rule that rejects different content uploaded with an existing document ID and version. I clarified the proposed retrieval, replication, and failover measurements, including timeouts and unsuccessful requests. I also distinguished PostgreSQL database replication from the separate PDF replication mechanism proposed for this project. These revisions improve the consistency between the requirements and the selected architecture. My next step is to complete service integration and measure the proposed performance targets.
+For Assignment 4, I completed the proposed persistent data model (Section 6), specified retrieval, upload and replication algorithms with interruption sequences (Section 7), documented adverse events and misuse responses (Section 8), and wrote tests with expected results and a single-node baseline (Section 10). I reconciled the API and timeout/retry details with the data design in Section 5, refined the build order in Section 9, and expanded the risks and maintenance plan in Section 11. Earlier Assignment 2 feedback remains addressed: the LADA document is motivation rather than proof of storage failures, duplicate version uploads have defined behavior, PostgreSQL metadata is distinct from PDF replication, and quality targets include failures/timeouts as misses. The only preliminary executed evidence remains the local two-directory checksum feasibility check from Assignment 3; the integrated database, HTTP services, fault demonstrations, and performance targets are planned rather than completed. The next step is to implement the smallest end-to-end service and then demonstrate the interrupted replica transfer in Assignment 5.
 
 
 ## Contents
@@ -748,42 +746,50 @@ The current design addresses this problem by checking document versions and SHA-
 
 Additional work may include handling simultaneous storage-node failures, metadata database recovery, and more advanced disaster recovery mechanisms.
 
+
 ## 12. Revision History and References
 
-### Assignment 2 Feedback and Response Record
+### Feedback-Response Record
 
-I reviewed the feedback received after Assignment 2 and made the following changes to improve the design.
+| Feedback or Issue | Revision Made | Affected Sections |
+| --- | --- | --- |
+| Storage-node failure scenario lacked direct evidence | Clarified that the LADA RFP provides case-management motivation, while storage-node failure is a fictional experimental scenario | Sections 1–2 |
+| Duplicate document ID/version behavior was undefined | Added identical retry handling, HTTP 409 conflicts, immutable versions, and database uniqueness rules | Sections 2, 5–7, 10 |
+| Performance measurement conditions were unclear | Defined file size, timeout behavior, trial counts, baseline, timing boundaries, and failed-attempt rules | Sections 2, 5, 10 |
+| PostgreSQL replication was confused with PDF replication | Distinguished metadata storage from separate PDF file transfer and verification | Sections 3, 5–9 |
+| Data design needed persistent records and relationships | Added PostgreSQL records, field types, sample values, ownership, keys, and relationships | Section 6 |
+| Algorithms and overlapping operations needed explanation | Added retrieval, upload, and replication pseudocode, sequence diagrams, and retry rules | Section 7 |
+| Failure outcomes and misuse cases needed definition | Added five adverse scenarios, two misuse cases, and a selected demonstration plan | Section 8 |
+| Testing needed expected outcomes before execution | Added six test specifications, baseline comparison, workload, and measurement procedure | Section 10 |
+| Implementation dependencies and maintenance risks needed clarification | Refined the implementation sequence and added risks, recovery procedures, and maintenance considerations | Sections 9 and 11 |
+| Project documentation needed updating | Updated the header, progress note, section structure, and revision history | Document header, progress note, Section 12 |
 
-| Feedback | Revision Made | Affected Section |
-|---|---|---|
-| Storage-node failure scenario needs supporting evidence. | Clarified that the LADA RFP supports the modernization problem, while the storage-failure case is a proposed prototype scenario. | Section 1 |
-| Behavior for duplicate document IDs and versions was undefined. | Added a rule accepting identical retries and returning HTTP 409 Conflict when different content uses an existing ID and version. | Sections 2 and 5 |
-| Performance test conditions were unclear. | Defined the 1 MB workload, immediate failure and timeout scenarios, proposed timeouts, and how failed requests count toward the 19-of-20 target. | Section 2 |
-| PostgreSQL replication evidence did not establish PDF replication behavior. | Distinguished database replication from file replication and identified the proposed PDF transfer and SHA-256 verification mechanism. | Sections 1 and 3 |
-| Metadata, navigation, and progress information were outdated. | Updated the progress note and document metadata and organized the revisions under the current sections. | Document header and Section 12 |
-| Filename and duplicate design files caused confusion. | Adopted DESIGN.md as the intended main file and identified the older draft for archival after checking its contents. | Repository organization |
+### Outstanding Questions for Oral Review
 
-### Remaining Questions
+1. Will a 1.5-second Node A connection timeout allow the system to meet the five-second failover target when Node A becomes unresponsive?
 
-The system still requires performance measurements to determine whether the proposed retrieval, replication, and failover targets can be achieved.
+2. How should the prototype recover safely if a filesystem write succeeds but the PostgreSQL transaction fails before completion?
 
-The effectiveness of the PDF replication mechanism must also be evaluated using separate storage services.
+3. After confirming correctness in the local environment, should the prototype be extended to use separate physical storage hosts?
 
 ### Revision History
 
 | Date | Assignment | Changes |
-|---|---|---|
-| November 9, 2026 | Assignment 1 | Defined the problem, stakeholders, scope, and initial workflow. |
-| November 16, 2026 | Assignment 2 | Defined functional requirements, correctness rules, quality targets, and alternative approaches. |
-| November 22, 2026 | Assignment 3 | Selected the two-node approach, defined architecture and interfaces, and documented feasibility work. |
-| November 22, 2026 | Feedback revision | Addressed upload conflicts, timing conditions, source limitations, and documentation consistency. |
+| --- | --- | --- |
+| November 9, 2026 | Assignment 1 | Defined the problem, stakeholders, initial workflow, and project scope |
+| November 16, 2026 | Assignment 2 | Defined functional requirements, correctness rules, quality targets, and alternatives |
+| November 22, 2026 | Assignment 3 | Selected the two-node design, defined architecture and interfaces, and documented preliminary feasibility work |
+| November 22, 2026 | Feedback Revision | Clarified upload conflicts, source limitations, timing conditions, and PDF replication |
+| November 29, 2026 | Assignment 4 Draft | Completed data structures, algorithms, failure scenarios, test planning, implementation refinements, and maintenance risks |
 
 ### References
 
-[1] Los Angeles County District Attorney's Office. Case Management System Solution, RFP-DA-IT01.
+[1] Los Angeles County District Attorney's Office. *Case Management System Solution*, RFP-DA-IT01.
 
 https://camisvr.co.la.ca.us/LACoBids/BidLookUp/BidDetail?BidNumber=RFP-DA-IT01
 
-[2] PostgreSQL Global Development Group. High Availability, Load Balancing, and Replication.
+[2] PostgreSQL Global Development Group. *High Availability, Load Balancing, and Replication*.
 
 https://www.postgresql.org/docs/current/high-availability.html
+
+**Scope Note:** The references provide background for the project. They do not establish that the proposed student prototype is deployed at LADA or that its performance targets have already been achieved.
