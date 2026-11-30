@@ -1,3 +1,5 @@
+> **Retired November 5, 2026:** superseded by [DESIGN.md](DESIGN.md) (distributed SSH blocklist). Kept only as a record of the earlier proposal.
+
 # Proposal: A Ransomware Tripwire for a Group of Linux Machines
 
 ## Problem
