@@ -526,226 +526,1246 @@ Request timeouts, incomplete transfers, and concurrent document updates will be 
 
 ### Component Responsibility Table
 
-| Component | Main Responsibility | Related Requirements |
-|---|---|---|
-| Document Access Service | Authorizes requests, locates documents, verifies files, and handles failover | FR-02, FR-04, FR-05 |
-| PostgreSQL Metadata Database | Stores document IDs, versions, checksums, and locations | FR-01, FR-02 |
-| Storage Node A | Stores and provides primary PDF documents | FR-01, FR-02 |
-| Storage Node B | Stores replicas and provides fallback retrieval | FR-03, FR-04 |
-| Replication Worker | Transfers documents and verifies replicated copies | FR-03, CR-02 |
-| Test Client | Simulates requests and checks responses | FR-02, FR-05 |
+| Component | Main Responsibility | Persistent State / Related Requirements |
+| --- | --- | --- |
+| Document Access Service | Validate authorization, locate documents, retrieve and verify PDFs, handle failover, and coordinate uploads | Request logs; FR-01, FR-02, FR-04, FR-05 |
+| PostgreSQL Metadata Database | Store document records, enforce uniqueness, and track replica status | Cases, documents, document versions, and replicas; FR-01, CR-01–CR-03 |
+| Storage Node A | Store immutable primary PDF files | Original PDF bytes; FR-01, FR-02 |
+| Storage Node B | Store verified replicated PDF files | Replicated PDF bytes; FR-03, FR-04 |
+| Replication Worker | Transfer files from Node A to Node B and verify complete copies | Replica verification state; FR-03, CR-02 |
+| Test Client | Simulate requests, failures, and collect measurements | Test results and logs; QT-01–QT-04 |
 
 ### Critical Operation: Retrieve Document
 
-The critical operation is retrieving a specific document version from an available storage node.
+The critical operation is retrieving a specific document version while ensuring that the correct PDF is returned.
 
 **Endpoint:**
 
 `GET /cases/{case_id}/documents/{document_id}/versions/{version}`
 
-**Related Requirements:** FR-02, FR-04, FR-05, CR-01, and CR-02.
+**Related Requirements:** FR-02, FR-04, FR-05, CR-01, CR-02, QT-01, QT-03, and QT-04.
 
 ### Input Contract
 
 | Input | Type | Example |
-|---|---|---|
+| --- | --- | --- |
 | Case ID | String | LADA-DEMO-104 |
 | Document ID | String | DOC-104-01 |
 | Version | Positive Integer | 2 |
-| Authorization | Simulated Token | Bearer demo-prosecutor |
+| Authorization | Simulated Bearer Token | Bearer demo-prosecutor |
+
+The service validates the identifiers and checks authorization before attempting retrieval.
+
+PostgreSQL stores the expected document version, SHA-256 checksum, file size, storage location, and replica verification status.
+
+Only documents with an AVAILABLE version record can be retrieved.
 
 ### Processing Steps
 
-1. Receive a document retrieval request.
+1. Receive the document request.
+2. Validate the input and simulated authorization token.
+3. Query PostgreSQL for the requested case ID, document ID, and version.
+4. Read the expected checksum, file size, and available replica locations.
+5. Attempt to retrieve the document from Storage Node A.
+6. If Node A refuses the connection, times out, or returns an invalid file, attempt retrieval from an eligible verified copy on Node B.
+7. Verify the retrieved file's size, version, and SHA-256 checksum.
+8. Return the complete PDF if verification succeeds.
+9. Return an error without a PDF if no verified copy exists.
 
-2. Verify simulated user authorization.
-
-3. Query PostgreSQL for the requested document ID, version, checksum, and storage locations.
-
-4. Attempt retrieval from Storage Node A.
-
-5. If Node A is unavailable, attempt retrieval from Storage Node B.
-
-6. Verify the retrieved document's version and SHA-256 checksum.
-
-7. Return the PDF if verification succeeds or return an error if no verified copy is available.
+The system never substitutes an older version for the requested version.
 
 ### Output Contract
 
-| Condition | HTTP Status | Output |
-|---|---|---|
-| Correct document retrieved | 200 OK | Verified PDF |
-| Document not found | 404 Not Found | Document not found error |
-| Unauthorized access | 403 Forbidden | Access denied |
-| Invalid version input | 400 Bad Request | Invalid version error |
-| Metadata database unavailable | 503 Service Unavailable | Metadata unavailable |
-| No verified document copy available | 503 Service Unavailable | Verified copy unavailable |
+| Condition | HTTP Status | Response |
+| --- | --- | --- |
+| Correct PDF retrieved | 200 OK | Verified PDF |
+| Invalid document input | 400 Bad Request | INVALID_REQUEST |
+| Unauthorized access | 403 Forbidden | ACCESS_DENIED |
+| Document does not exist | 404 Not Found | DOCUMENT_NOT_FOUND |
+| PostgreSQL unavailable | 503 Service Unavailable | METADATA_UNAVAILABLE |
+| No verified copy available | 503 Service Unavailable | VERIFIED_COPY_UNAVAILABLE |
 
 ### Normal Operation Example
 
 **Input:**
 
-- User: Authorized Prosecutor
+- Authorized prosecutor
 - Case ID: LADA-DEMO-104
 - Document ID: DOC-104-01
-- Requested Version: 2
+- Version: 2
 - Storage Node A: Available
 
 **Expected Output:**
 
-- Status: 200 OK
+- HTTP 200 OK
 - Source: Storage Node A
-- Document Version: 2
-- Checksum: Verified
-- Result: PDF returned for viewing
+- Version: 2
+- SHA-256 checksum: Verified
+- Complete PDF returned
 
 ### Failure Recovery Example
 
 **Input:**
 
-- User: Authorized Prosecutor
+- Authorized prosecutor
 - Document ID: DOC-104-01
-- Requested Version: 2
-- Storage Node A: Unavailable
-- Storage Node B: Contains verified version 2
+- Version: 2
+- Node A: Unavailable
+- Node B: Contains complete verified version 2
 
 **Expected Output:**
 
-- Status: 200 OK
+- HTTP 200 OK
 - Source: Storage Node B
-- Result: Verified PDF returned
+- Verified version 2 PDF returned
 
 ### Unsuccessful Example
 
 **Input:**
 
-- User: Authorized Prosecutor
+- Authorized prosecutor
 - Document ID: DOC-104-01
-- Requested Version: 2
-- Storage Node A: Unavailable
-- Storage Node B: Contains only version 1
+- Requested version: 2
+- Node A: Unavailable
+- Node B: Contains only version 1
 
 **Expected Output:**
 
-- Status: 503 Service Unavailable
+- HTTP 503 Service Unavailable
 - Error Code: VERIFIED_COPY_UNAVAILABLE
-- Result: No document returned
+- No PDF returned
 
-The system does not return version 1 because the requested version is 2.
+The system does not return version 1 because the user requested version 2.
 
-### State Changes
+### Upload Interface and Conflict Resolution
 
-Retrieving a document is a read-only operation. It does not modify the stored PDF, document version, or authoritative metadata.
+**Proposed Endpoint:**
 
-The Document Access Service may record request logs for debugging and performance measurements.
+`PUT /cases/{case_id}/documents/{document_id}/versions/{version}`
 
-During replication, the system copies the document from Node A to Node B and updates the replica's verification status only after the transfer and checksum verification succeed.
+The upload interface accepts PDF bytes for a specific document ID and version.
 
-### Interface Details Still Being Worked Out
+| Condition | HTTP Status | State Change |
+| --- | --- | --- |
+| New document version uploaded successfully | 201 Created | Save PDF on A and mark version AVAILABLE |
+| Identical document uploaded again | 200 OK | Existing file and metadata remain unchanged |
+| Same ID/version with different content | 409 Conflict | Reject upload; preserve original version |
+| Invalid input or PDF | 400 Bad Request | No new version published |
+| Unauthorized upload | 403 Forbidden | No document modified |
+| Storage or database failure during upload | 503 Service Unavailable | Incomplete version not published |
 
-- Exact PostgreSQL metadata schema
-- Storage-node API endpoints
-- Authorization token handling
-- Request timeout and retry settings
-- Handling of partial transfers
-- Concurrent document update behavior
+### Upload Consistency Rules
 
-These details will be finalized during implementation.
+A document is uniquely identified by its case ID, document ID, and version.
 
-### Upload Conflict Handling
+The system calculates the SHA-256 checksum of the incoming PDF.
 
-- FR-01 also requires a defined response when a document ID and version already exist.
-- The proposed upload interface will compare the SHA-256 checksum of the incoming PDF against the existing document version.
-- If both checksums match, the system treats the request as an identical retry without changing the stored document.
-- If the checksums differ, the system returns HTTP 409 Conflict with the error code DOCUMENT_VERSION_CONFLICT.
-- The original file and metadata remain unchanged. A modified document must use a new version number.
-- The exact upload endpoint and atomic storage procedure will be finalized during implementation.
+If the document version already exists and the checksum and byte length match, the request is treated as an identical retry.
 
-6. Data Structure Design
+If the version exists but the file contents differ, the system returns:
 
-    Work to come in a later assignment.
+`409 DOCUMENT_VERSION_CONFLICT`
 
-    This section will define document identifiers, version records, storage locations, checksums, and persistent metadata structures.
+The existing document remains unchanged.
 
-7. Algorithm design and execution
+New uploads are written to temporary storage before being published. The final file becomes retrievable only after the complete write succeeds and PostgreSQL marks the version AVAILABLE.
 
-    Work to come in a later assignment.
+If the upload fails, temporary files or STAGING metadata may remain for cleanup, but incomplete versions cannot be retrieved.
 
-    This section will describe the document retrieval process, storage-node failure detection, replica selection, and version verification.
+### Storage Node Interface and Timeouts
 
-8. Failures and Security
+The prototype will use internal storage operations equivalent to:
 
-    Work to come in a later assignment.
+`GET /files/{case_id}/{document_id}/{version}`
 
-    This section will explain the proposed software technologies, development environment, implementation steps, and milestones.
+`PUT /files/{case_id}/{document_id}/{version}`
+
+These endpoints are used by trusted system components. The public client cannot specify arbitrary filesystem paths.
+
+For failure recovery, the proposed Node A connection timeout is 1.5 seconds.
+
+The total failover retrieval target is five seconds, including failure detection, retrieval from Node B, checksum verification, and delivery.
+
+The first prototype will attempt Node A once before trying Node B. It will not repeatedly retry Node A within the same request because this could exceed the failover time target.
+
+### Overlapping Requests and State Changes
+
+Retrieval is read-only and does not change the stored document or authoritative checksum.
+
+Different document versions are immutable. Uploading version 3 does not modify version 2.
+
+If two uploads target the same document ID and version, PostgreSQL's unique constraint and per-key coordination ensure that only one content version is accepted.
+
+Identical retries are permitted. Conflicting uploads are rejected.
+
+Replication uses temporary paths and only marks Node B VERIFIED after the complete checksum comparison succeeds.
+
+### Remaining Implementation Details
+
+The database record structure, uniqueness rules, API responses, timeout targets, and overlapping-request behavior are now defined.
+
+The remaining details are the actual PostgreSQL migrations, authentication implementation, storage-service code, filesystem recovery guarantees, and cleanup schedule.
+
+These will be finalized and tested during implementation.
+
+## 6. Data Structure Design
+
+### Persistent Records, Ownership, and Sample Values
+
+The proposed system stores PDF files on Storage Nodes A and B, while PostgreSQL stores the authoritative document metadata.
+
+The Document Access Service manages document metadata. The Replication Worker manages replica verification states. Each storage node owns its stored PDF files.
+
+| Record | Fields and Types | Sample Values | Persistence and Purpose |
+| --- | --- | --- | --- |
+| cases | case_id VARCHAR(64), display_label TEXT | LADA-DEMO-104, Demo case 104 | PostgreSQL; identifies a case |
+| documents | case_id VARCHAR(64), document_id VARCHAR(64), document_type VARCHAR(40), created_at TIMESTAMPTZ | LADA-DEMO-104, DOC-104-01, police_report | PostgreSQL; identifies a document belonging to a case |
+| document_versions | case_id VARCHAR(64), document_id VARCHAR(64), version INTEGER, expected_sha256 CHAR(64), size_bytes BIGINT, mime_type VARCHAR(40), state VARCHAR(12) | DOC-104-01, version 2, 1048576 bytes, AVAILABLE | PostgreSQL; stores the expected identity and content of a document version |
+| replicas | case_id, document_id, version, node_id CHAR(1), storage_path TEXT, state VARCHAR(12), verified_sha256 CHAR(64) | Version 2, Node B, VERIFIED | PostgreSQL; tracks complete and verified file copies |
+| request_events | event_id UUID, document key, outcome, elapsed_ms INTEGER, recorded_at TIMESTAMPTZ | HTTP 200, Node B, 740 ms | Optional persistent test logs |
+| PDF File | Immutable storage path and binary PDF bytes | cases/LADA-DEMO-104/DOC-104-01/v2.pdf | Filesystem on Node A or Node B |
+
+The actual SHA-256 checksum is computed from the fictional PDF during upload. It must contain 64 hexadecimal characters.
+
+### Data Relationships
+
+```mermaid
+erDiagram
+    CASES ||--o{ DOCUMENTS : contains
+    DOCUMENTS ||--o{ DOCUMENT_VERSIONS : has
+    DOCUMENT_VERSIONS ||--o{ REPLICAS : stored_on
+
+    CASES {
+        varchar case_id PK
+    }
+
+    DOCUMENTS {
+        varchar case_id PK,FK
+        varchar document_id PK
+    }
+
+    DOCUMENT_VERSIONS {
+        varchar case_id PK,FK
+        varchar document_id PK,FK
+        int version PK
+        char expected_sha256
+        bigint size_bytes
+        varchar state
+    }
+
+    REPLICAS {
+        varchar case_id PK,FK
+        varchar document_id PK,FK
+        int version PK,FK
+        char node_id PK
+        varchar state
+        varchar storage_path
+    }
+```
+
+One case may contain multiple documents.
+
+One document may contain several versions.
+
+Each document version may have a primary copy on Node A and a replicated copy on Node B.
+
+The version record stores the expected checksum, while replica records track which nodes contain verified copies.
+
+### Uniqueness and Validation Rules
+
+**Rule 1 – Document Uniqueness**
+
+Each document is uniquely identified using:
+
+`PRIMARY KEY (case_id, document_id)`
+
+Document IDs must be unique within the same case.
+
+**Rule 2 – Version Uniqueness**
+
+Each document version uses:
+
+`PRIMARY KEY (case_id, document_id, version)`
+
+The version number must be a positive integer.
+
+Once a version becomes AVAILABLE, its file contents, expected checksum, and size cannot be changed.
+
+This enforces CR-03.
+
+**Rule 3 – Replica Uniqueness**
+
+Each replica uses:
+
+`PRIMARY KEY (case_id, document_id, version, node_id)`
+
+A document version can have one replica record for Node A and one for Node B.
+
+**Rule 4 – Version States**
+
+A document version can be:
+
+- STAGING: Upload is incomplete or not yet published.
+- AVAILABLE: The complete primary document has been stored and verified.
+
+Only AVAILABLE versions can be retrieved.
+
+**Rule 5 – Replica States**
+
+A replica can be:
+
+- PENDING: Waiting to be copied.
+- COPYING: File transfer is in progress.
+- VERIFIED: Complete file matches the expected checksum.
+- INVALID: File transfer or verification failed.
+
+Node B can be used for failover only when its replica state is VERIFIED and the retrieved bytes pass verification again.
+
+**Rule 6 – Valid Storage Paths**
+
+Storage paths are created by the service using validated case IDs, document IDs, and version numbers.
+
+Users cannot provide arbitrary file paths.
+
+A new version receives a separate immutable storage path.
+
+### Example Saved State During Node A Failure
+
+| Metadata or File | Before Node A Fails | After Node A Fails |
+| --- | --- | --- |
+| Document Version 2 | AVAILABLE | Remains AVAILABLE |
+| Expected SHA-256 | Stored in PostgreSQL | Unchanged |
+| Node A Replica | VERIFIED | File becomes unreachable |
+| Node B Replica | VERIFIED | Remains VERIFIED |
+| Node A PDF | Complete version 2 | Unavailable for retrieval |
+| Node B PDF | Complete version 2 | Available for verified failover |
+
+If Node B only contains version 1, it cannot satisfy a request for version 2.
+
+The system returns HTTP 503 VERIFIED_COPY_UNAVAILABLE instead of returning outdated content.
+
+### Persistence and Recovery
+
+PostgreSQL metadata and PDF files are stored separately.
+
+This means a filesystem operation and a database transaction cannot automatically commit as one operation.
+
+To reduce inconsistency, uploads use temporary files and STAGING states.
+
+A version becomes AVAILABLE only after the primary PDF is completely written and verified.
+
+A replica becomes VERIFIED only after the copied file matches the expected SHA-256 checksum.
+
+If a transfer is interrupted, temporary files may remain, but they cannot be returned to users.
+
+During recovery, the system will identify incomplete uploads, expired copying operations, and orphaned temporary files.
+
+The system may retry or clean these incomplete operations without modifying existing immutable versions.
+
+PostgreSQL backups alone are not sufficient to recover external PDF files, so document storage must also be backed up separately.
+
+## 7. Algorithm Design and Execution
+
+### Critical Operation: Verified Document Retrieval
+
+The main algorithm retrieves a requested document version from Node A or Node B while enforcing CR-01 and CR-02.
+
+```text
+FUNCTION retrieve(case_id, document_id, version, token):
+
+    IF case_id or document_id is invalid:
+        RETURN 400 INVALID_REQUEST
+
+    IF version is not a positive integer:
+        RETURN 400 INVALID_REQUEST
+
+    IF token is not authorized for case_id:
+        RETURN 403 ACCESS_DENIED
+
+    TRY:
+        record = DB.find_available_version(
+            case_id, document_id, version
+        )
+
+        replicas = DB.find_replica_rows(
+            case_id, document_id, version
+        )
+
+    CATCH DatabaseUnavailable:
+        RETURN 503 METADATA_UNAVAILABLE
+
+    IF record does not exist:
+        RETURN 404 DOCUMENT_NOT_FOUND
+
+    FOR node IN [A, B]:
+
+        replica = replicas.get(node)
+
+        IF replica does not exist:
+            CONTINUE
+
+        IF node == B AND replica.state != VERIFIED:
+            CONTINUE
+
+        IF node == B AND
+           replica.verified_sha256 != record.expected_sha256:
+            CONTINUE
+
+        TRY:
+            pdf = node.GET_EXACT_FILE(
+                record.key,
+                connect_timeout = 1.5 seconds
+            )
+
+        CATCH ConnectionRefused, Timeout, FileMissing:
+            LOG failure
+            CONTINUE
+
+        IF byte_count(pdf) != record.size_bytes:
+            LOG invalid_length
+            CONTINUE
+
+        IF SHA256(pdf) != record.expected_sha256:
+            LOG invalid_checksum
+            CONTINUE
+
+        RETURN 200 PDF_BYTES(pdf)
+
+    RETURN 503 VERIFIED_COPY_UNAVAILABLE
+```
+
+The system checks the document's identity, version, file size, and checksum before returning it.
+
+An incorrect document is never accepted as a successful retrieval.
+
+For the small 1 MB prototype, the service can buffer the complete PDF before sending HTTP 200.
+
+This prevents incomplete or corrupted files from being sent as successful responses.
+
+### Replica Transfer Algorithm
+
+```text
+FUNCTION replicate_to_B(key):
+
+    version_record = DB.find_available_version(key)
+
+    IF version_record does not exist:
+        RETURN NOT_READY
+
+    job = DB.claim_replica_job(key, B)
+
+    IF B already has a verified matching copy:
+        RETURN ALREADY_DONE
+
+    DB.set_replica_state(key, B, COPYING)
+
+    temp_path = B.create_unique_temporary_path(key)
+
+    TRY:
+
+        pdf = A.GET_EXACT_FILE(key)
+
+        IF byte_count(pdf) != version_record.size_bytes:
+            RETURN RETRY_LATER
+
+        IF SHA256(pdf) != version_record.expected_sha256:
+            RETURN RETRY_LATER
+
+        B.write_temporary_file(temp_path, pdf)
+
+        copied_pdf = B.read_temporary_file(temp_path)
+
+        IF byte_count(copied_pdf) != version_record.size_bytes:
+            RAISE ReplicaMismatch
+
+        IF SHA256(copied_pdf) != version_record.expected_sha256:
+            RAISE ReplicaMismatch
+
+        B.publish_complete_file(temp_path, key)
+
+        DB.mark_verified_if_job_current(key, B, job)
+
+        RETURN VERIFIED
+
+    CATCH TransferFailure, Timeout, ReplicaMismatch:
+
+        DB.mark_pending_or_invalid_if_job_current(key, B, job)
+
+        B.cleanup_temporary_file_if_possible(temp_path)
+
+        RETURN RETRY_LATER
+```
+
+A replicated file is not available for failover until the complete transfer and checksum verification succeed.
+
+If the worker crashes after publishing the file but before updating PostgreSQL, the next attempt will verify the existing complete file and safely update the replica status.
+
+Separate replication jobs use different temporary files.
+
+### Document Upload and Conflict Algorithm
+
+```text
+FUNCTION upload_exact_version(key, pdf_bytes, token):
+
+    VALIDATE key, PDF format, and authorization
+
+    incoming_hash = SHA256(pdf_bytes)
+    incoming_size = byte_count(pdf_bytes)
+
+    BEGIN database transaction
+
+        existing = find_version_including_staging(key)
+
+        IF existing.state == AVAILABLE:
+
+            IF existing.expected_sha256 == incoming_hash
+               AND existing.size_bytes == incoming_size:
+
+                COMMIT
+                RETURN 200 IDENTICAL_RETRY
+
+            ROLLBACK
+            RETURN 409 DOCUMENT_VERSION_CONFLICT
+
+        reserve_or_recover_staging_version(
+            key, incoming_hash, incoming_size
+        )
+
+    COMMIT
+
+    WRITE complete PDF to temporary file on Node A
+
+    VERIFY file size and checksum
+
+    PUBLISH immutable final file
+
+    BEGIN database transaction
+
+        VERIFY reservation and complete primary file
+
+        SET document version AVAILABLE
+
+        SET Node A replica VERIFIED
+
+        QUEUE Node B replica as PENDING
+
+    COMMIT
+
+    RETURN 201 CREATED
+```
+
+If an upload fails before the version becomes AVAILABLE, the system does not expose the incomplete file.
+
+Any remaining STAGING reservation must be reconciled before another upload can replace it.
+
+### Normal Retrieval Sequence
+
+```mermaid
+sequenceDiagram
+    actor P as Prosecutor
+    participant S as Document Access Service
+    participant DB as PostgreSQL
+    participant A as Storage Node A
+
+    P->>S: Request DOC-104-01 version 2
+    S->>S: Validate authorization
+    S->>DB: Request version and checksum
+    DB-->>S: Return version 2 metadata
+    S->>A: Retrieve PDF version 2
+    A-->>S: Return complete PDF
+    S->>S: Verify file size and SHA-256
+    S-->>P: HTTP 200 verified PDF
+```
+
+During normal operation, PostgreSQL provides the expected metadata, and Node A provides the requested PDF.
+
+The Document Access Service verifies the complete file before returning it.
+
+Retrieval does not modify the authoritative document metadata or PDF bytes.
+
+### Interrupted Retrieval and Failover Sequence
+
+```mermaid
+sequenceDiagram
+    actor P as Prosecutor
+    participant S as Document Access Service
+    participant DB as PostgreSQL
+    participant A as Storage Node A
+    participant B as Storage Node B
+
+    P->>S: Request version 2
+    S->>DB: Look up version 2 and replica status
+    DB-->>S: Return expected checksum
+    S->>A: Request version 2
+    A--xS: Connection refused or timeout
+    S->>B: Request verified version 2
+    B-->>S: Return replica
+    S->>S: Verify version, size, checksum
+
+    alt Correct version 2
+        S-->>P: HTTP 200 verified PDF
+    else Missing or invalid replica
+        S-->>P: HTTP 503 no verified copy
+    end
+```
+
+If Node A becomes unavailable, the service attempts retrieval from Node B.
+
+Node B is accepted only if it contains the exact requested version and matching checksum.
+
+If the replica is corrupted, outdated, or incomplete, the system returns HTTP 503 instead of an incorrect file.
+
+### Interrupted Replication Sequence
+
+```mermaid
+sequenceDiagram
+    participant W as Replication Worker
+    participant DB as PostgreSQL
+    participant A as Storage Node A
+    participant B as Storage Node B
+
+    W->>DB: Set Node B state COPYING
+    W->>A: Request version 2
+    A-->>W: Return complete PDF
+    W->>B: Begin temporary file transfer
+    B--xW: Transfer interrupted
+    W->>DB: Set B PENDING or INVALID
+    Note over B: Partial file may remain but is not verified
+    W->>A: Retry transfer later
+    A-->>W: Return version 2
+    W->>B: Complete transfer and verify
+    W->>DB: Mark Node B VERIFIED
+```
+
+An interrupted transfer may leave a temporary file on Node B.
+
+However, this temporary file cannot be used for retrieval because the replica has not been verified.
+
+When the transfer is retried successfully, Node B receives a complete copy and becomes VERIFIED.
+
+### Correctness During Overlapping Operations
+
+The design prevents overlapping requests from changing the identity or contents of an existing document version.
+
+Each version uses a unique combination of case ID, document ID, and version number.
+
+If two users attempt to upload different files using the same identifiers, PostgreSQL's uniqueness rule and upload reservation prevent both files from becoming AVAILABLE.
+
+An identical retry is allowed, while different content returns HTTP 409 Conflict.
+
+When a prosecutor retrieves version 2 while another process uploads version 3, the original version 2 remains unchanged.
+
+Replication jobs use separate temporary paths and job identifiers so an older attempt cannot incorrectly overwrite a newer verification state.
+
+These rules protect:
+
+- CR-01: Document Version Correctness
+- CR-02: Replica Integrity
+- CR-03: Document Upload Consistency
+
+The system must never return a file unless its requested identity, version, byte length, and SHA-256 checksum are correct.
+
+## 8. Failures and Security
+
+### Adverse Scenarios and Recovery
+
+| Scenario | What Can Remain Saved | Caller-Visible Result | Recovery or Response |
+| --- | --- | --- | --- |
+| AS-01: Node A unavailable or unresponsive | PostgreSQL metadata, expected checksum, and complete Node B replica | HTTP 200 from verified Node B, or HTTP 503 if no valid replica exists | Detect Node A failure, attempt verified fallback, and restore Node A later |
+| AS-02: Node B replication interrupted | Complete PDF on A, authoritative metadata, B temporary file, and PENDING/COPYING/INVALID state | HTTP 200 from A if available; HTTP 503 if A is also unavailable and B has no verified copy | Retry transfer, verify complete file, clean incomplete files, and mark B VERIFIED |
+| AS-03: Node B outdated or corrupted | Metadata expects version 2 while B contains version 1 or incorrect bytes | HTTP 503 VERIFIED_COPY_UNAVAILABLE; no PDF | Reject invalid replica and restore matching version from a verified source |
+| AS-04: PostgreSQL unavailable | PDF files may remain on both nodes, but metadata cannot be read | HTTP 503 METADATA_UNAVAILABLE | Restore PostgreSQL before allowing retrieval |
+| AS-05: Upload interrupted | STAGING record, partial temporary file, or unreferenced completed file | HTTP 503 or interrupted request; no new document available | Reconcile staged upload, verify content, finish safely or remove incomplete data |
+
+### AS-01: Primary Storage Node Failure
+
+Storage Node A may refuse connections or stop responding during a document request.
+
+The Document Access Service uses a proposed 1.5-second connection timeout.
+
+If Node B has the requested verified document version, the service retrieves the PDF from Node B.
+
+If Node B does not have the correct version, the system returns HTTP 503.
+
+PostgreSQL metadata remains unchanged during the failed request.
+
+The failed node can be restored later without modifying the requested document version.
+
+### AS-02: Interrupted Replication
+
+During replication, the connection between the Replication Worker and Node B may fail before the PDF finishes transferring.
+
+Node B may contain a temporary partial file.
+
+PostgreSQL may still show the replica as COPYING, PENDING, or INVALID.
+
+The system must not return the incomplete PDF.
+
+The Replication Worker will retry the transfer using a new temporary file.
+
+After completing the transfer and verifying the SHA-256 checksum, Node B can be marked VERIFIED.
+
+### AS-03: Outdated or Corrupted Replica
+
+Node B may contain an outdated document version or a damaged file.
+
+For example, a prosecutor requests version 2, but Node B only contains version 1.
+
+The service compares the requested version and checksum with PostgreSQL metadata.
+
+If the version or checksum does not match, the file is rejected.
+
+When Node A is also unavailable, the request returns HTTP 503 VERIFIED_COPY_UNAVAILABLE.
+
+The system will never return an older document as a substitute.
+
+### AS-04: Metadata Database Failure
+
+If PostgreSQL becomes unavailable, the Document Access Service cannot confirm the expected document version, checksum, or replica locations.
+
+Even if PDF files remain on storage nodes, the service will not bypass metadata verification.
+
+The caller receives HTTP 503 METADATA_UNAVAILABLE.
+
+Recovery requires restoring the metadata database and verifying the consistency of the stored document information.
+
+### AS-05: Interrupted Upload
+
+An upload may fail after a temporary file has been written but before PostgreSQL marks the document version AVAILABLE.
+
+A STAGING record or temporary file may remain.
+
+The caller cannot assume the upload succeeded.
+
+During recovery, the system checks the staged operation and either safely completes it or removes the incomplete data.
+
+The original AVAILABLE document versions remain unchanged.
+
+### Plausible Misuse Cases
+
+| Misuse Case | State and Response | Prevention |
+| --- | --- | --- |
+| MU-01: Unauthorized user guesses a document ID or uses an invalid token | HTTP 403 ACCESS_DENIED; no PDF returned; no authoritative metadata modified | Validate simulated authorization and case permissions before retrieval |
+| MU-02: User attempts to overwrite a document version or submit an unsafe storage path | HTTP 409 for conflicting content, or HTTP 400 for invalid identifiers | Enforce unique document keys, immutable versions, and server-generated storage paths |
+
+### Misuse Case 1: Unauthorized Document Access
+
+An unauthorized user might attempt to retrieve a document by guessing its case ID or document ID.
+
+The Document Access Service checks the simulated authorization token before retrieving metadata or files.
+
+If authorization fails, the service returns HTTP 403 ACCESS_DENIED.
+
+The response does not expose the requested PDF.
+
+Denied requests may be recorded in logs without recording document contents.
+
+### Misuse Case 2: Conflicting Upload or Invalid Path
+
+A user might attempt to upload different content using an existing document ID and version.
+
+The system compares the incoming checksum with the stored version.
+
+If the contents differ, the upload returns HTTP 409 DOCUMENT_VERSION_CONFLICT.
+
+A user might also provide invalid identifiers containing path traversal characters such as "../".
+
+These identifiers are rejected with HTTP 400 INVALID_REQUEST.
+
+All storage paths are generated by the service using validated identifiers.
+
+### Selected Adverse Scenario for Demonstration
+
+**Selected Scenario: AS-02 – Interrupted Replication to Storage Node B**
+
+This scenario will be demonstrated in Assignment 5.
+
+**Demonstration Question:**
+
+Can the system prevent incomplete replicated documents from being returned after an interrupted transfer?
+
+**Planned Procedure:**
+
+1. Store DOC-104-01 version 2 as a complete AVAILABLE file on Storage Node A.
+2. Set the Node B replica state to PENDING.
+3. Start transferring version 2 from Node A to Node B.
+4. Interrupt the transfer before the complete PDF is copied.
+5. Inspect the temporary file and PostgreSQL replica state.
+6. Verify that Node B is not marked VERIFIED.
+7. Request version 2 while Node A remains available; expect HTTP 200 from A.
+8. Stop Node A and request version 2 again.
+9. Verify that the service returns HTTP 503 instead of the incomplete Node B file.
+10. Restore Node A and retry replication.
+11. Verify Node B's complete file and matching SHA-256 checksum.
+12. Stop Node A again and request version 2.
+13. Expect HTTP 200 with the verified version 2 PDF from Node B.
+
+**Expected Findings:**
+
+An interrupted transfer must not produce a verified replica.
+
+Incomplete files cannot be returned to users.
+
+After a successful retry and checksum verification, Node B becomes eligible for failover.
+
+**Evidence to Collect:**
+
+- Replication logs
+- PostgreSQL replica status
+- Temporary file state
+- SHA-256 checksum comparisons
+- HTTP response codes
+- Retrieval and transfer times
+
+The actual demonstration and its measurements have not yet been completed. Evidence will be collected during Assignment 5.
+
+### Security Scope
+
+The prototype uses fictional documents and simulated authorization.
+
+Production authentication, advanced auditing, government security controls, and confidential criminal records are outside the initial project scope.
+
+SHA-256 is used to verify document integrity, but hashing alone does not provide authentication or authorization.
 
 ## 9. Implementation and Feasibility
 
-**Minimal Implementation Path:**
+### Refined Minimal Implementation Path
 
-The goal is to store a fictional PDF, retrieve it from Node A, replicate it to Node B, and recover access when Node A fails.
+The goal is to build the smallest working prototype that supports document storage, retrieval, replication, and failure recovery.
 
-1. Create fictional PDFs and store their document IDs, versions, checksums, and locations in PostgreSQL (FR-01).
-2. Build the Document Access Service to retrieve and verify documents from Node A (FR-02).
-3. Implement replication from Node A to Node B and verify matching SHA-256 checksums (FR-03, CR-02).
-4. Simulate Node A failure and retrieve the verified document from Node B (FR-04).
-5. Reject unauthorized requests, outdated versions, and corrupted files (FR-05, CR-01).
-6. Measure retrieval, replication, and failover times against the proposed quality targets (QT-01 to QT-04).
+| Step | Implementation Task | Dependency | Related Requirements |
+| --- | --- | --- | --- |
+| 1 | Create the PostgreSQL schema, constraints, and fictional PDF fixtures | None | FR-01, CR-03 |
+| 2 | Implement document upload, immutable file storage, and duplicate upload handling | Step 1 | FR-01, CR-03 |
+| 3 | Implement authorized retrieval from Node A with checksum verification | Steps 1–2 | FR-02, FR-05, CR-01 |
+| 4 | Implement replication from A to B using temporary files and verification states | Steps 1–3 | FR-03, CR-02 |
+| 5 | Implement failure detection, timeouts, and fallback retrieval from Node B | Step 4 | FR-04, CR-01 |
+| 6 | Automate tests, failure injection, and performance measurements | Steps 1–5 | QT-01–QT-04 |
 
-**Feasibility Experiment FE-01:**
+### Implementation Step 1: Database and Files
 
-- **Question:** Can the system retrieve a verified replica when Node A becomes unavailable without returning an outdated or corrupted document?
-- **Procedure:** Use two local directories to simulate Storage Nodes A and B. Copy a sample file between them, calculate SHA-256 checksums, and test normal retrieval, Node A failure, corrupted replicas, and outdated replicas.
-- **Evidence:** A preliminary local simulation recorded four successful checks: normal retrieval from Node A, fallback retrieval from Node B, rejection of corrupted data, and rejection of outdated data. The original test transcript and code should be saved in the repository as evidence.
-- **Finding:** The local simulation supports the feasibility of checksum-based replica verification. A matching replica was accepted, while corrupted and outdated copies were rejected.
-- **Design Consequence:** Continue with two-node replicated storage and require document version and checksum verification before returning any PDF.
-- **Limits:** The experiment used local directories rather than independent servers. PostgreSQL integration, HTTP communication, and network performance were not tested.
+Create fictional PDF documents and define PostgreSQL tables for cases, documents, document versions, and replicas.
 
-**Current Implementation Status:**
+Implement the unique keys and validation rules specified in Section 6.
 
-| Status | Description |
-|---|---|
-| Tested in local simulation | File copying, SHA-256 verification, and selection of a valid replica |
-| Reused | Python file-handling and hashing libraries |
-| Simulated | Storage Node A and Node B using local directories |
-| Planned | Document Access Service, PostgreSQL integration, replication, and failover across separate services |
-| Not yet measured | Normal retrieval, replication, and failover performance targets |
-| Deferred | Concurrent updates, simultaneous node failures, and large-scale disaster recovery |
+### Implementation Step 2: Upload Operation
 
-**Next Step:**
+Implement the proposed PUT endpoint.
 
-Connect the Document Access Service, PostgreSQL, and both storage nodes. Then perform repeated tests using 1 MB PDFs to evaluate the proposed 2-second retrieval, 3-second replication, and 5-second failover targets.
+The upload process writes a complete PDF to Node A, calculates its SHA-256 checksum, and publishes the corresponding AVAILABLE metadata.
 
-**Run Instructions and Evidence:** The feasibility experiment should be documented in `evidence/feasibility/` with its test script, output, and instructions for reproducing the results. Full system run instructions and automated tests will be added during implementation.
+Identical retries are accepted, while uploads of different content using the same document version are rejected with HTTP 409 Conflict.
 
-10. Testing and verification
+### Implementation Step 3: Document Retrieval
 
-    Work to come in a later assignment.
+Implement the GET endpoint.
 
-    This section will discuss authorization, document integrity, confidentiality, system availability, and the limitations of the local simulation.
+The service validates authorization, queries PostgreSQL, and retrieves the requested PDF from Node A.
+
+The returned document must match the expected version, size, and checksum.
+
+### Implementation Step 4: Replication
+
+Implement the Replication Worker.
+
+The worker transfers a PDF from Node A to a temporary location on Node B.
+
+It verifies the complete file and marks Node B VERIFIED only after the checksums match.
+
+### Implementation Step 5: Failure Recovery
+
+Implement the proposed 1.5-second Node A connection timeout.
+
+When Node A fails, the service attempts retrieval from a verified Node B copy.
+
+If no verified copy exists, the service returns HTTP 503.
+
+### Implementation Step 6: Automated Testing
+
+Run the normal retrieval, correctness, interrupted replication, upload consistency, and failover tests specified in Section 10.
+
+Compare the single-node baseline with the two-node replicated design using identical fictional PDFs.
+
+### Feasibility Experiment FE-01
+
+**Question:**
+
+Can a verified replica be selected when Node A becomes unavailable without returning an outdated or corrupted document?
+
+**Procedure:**
+
+The preliminary Assignment 3 experiment used two local directories to simulate Nodes A and B.
+
+A sample PDF was copied between the directories, and SHA-256 checksums were used to compare file contents.
+
+The experiment considered normal retrieval, fallback retrieval, corrupted data, and outdated versions.
+
+**Reported Evidence:**
+
+The previous draft reported four successful local checks:
+
+1. Normal retrieval from Node A.
+2. Fallback retrieval from Node B.
+3. Rejection of corrupted file contents.
+4. Rejection of an outdated document version.
+
+The original test script and transcript still need to be included in the repository to make these observations reproducible.
+
+**Finding:**
+
+The preliminary local simulation supports using checksum verification to identify valid replicas.
+
+However, it does not establish performance or reliability across independent HTTP storage services.
+
+**Decision:**
+
+Continue with the two-node architecture and require complete file verification before a replica is used.
+
+### Current Implementation Status
+
+| Item | Status |
+| --- | --- |
+| Local directory copy and checksum checks | Preliminary simulation described |
+| SQL schema and data rules | Designed |
+| Interface contracts | Designed |
+| Retrieval and replication pseudocode | Designed |
+| Integrated PostgreSQL and HTTP storage services | Planned |
+| Interrupted replication demonstration | Planned for Assignment 5 |
+| Performance measurements | Not yet completed |
+
+### Next Steps and Evidence
+
+The next implementation step is to connect the Document Access Service, PostgreSQL, Node A, and Node B.
+
+The project will then run the planned tests using identical 1 MB fictional PDFs.
+
+Test scripts, logs, database snapshots, checksum results, and timing measurements will be saved under:
+
+`evidence/tests/`
+
+The preliminary feasibility experiment should be documented under:
+
+`evidence/feasibility/`
+
+Only actual recorded observations will be reported as completed results.
+
+## 10. Testing and Verification
+
+### Test Specifications
+
+The following tests are planned to verify normal operation, document correctness, adverse conditions, and upload consistency.
+
+Expected results are defined before test execution.
+
+| Test ID | Setup and Input | Expected Result | Related Requirements |
+| --- | --- | --- | --- |
+| T-01: Normal Retrieval | Store DOC-104-01 version 2 on Node A; authorized prosecutor requests version 2 | HTTP 200, correct PDF from A, matching checksum, no metadata changes | FR-02, CR-01, QT-01 |
+| T-02: Outdated Replica | Node A unavailable; Node B contains only version 1; request version 2 | HTTP 503 VERIFIED_COPY_UNAVAILABLE; no PDF returned | FR-04, FR-05, CR-01 |
+| T-03: Interrupted Replication | Interrupt copying version 2 from A to B before completion | Node B remains unverified; incomplete file rejected; successful retry restores valid replica | FR-03, CR-02 |
+| T-04: Duplicate Upload | Upload the same document version twice, then attempt different content using the same version | Identical retry returns 200; conflicting upload returns 409; original file unchanged | FR-01, CR-03 |
+| T-05: Failure Recovery | Node A unavailable; Node B contains verified version 2 | HTTP 200 from B with matching checksum; within five seconds for at least 19 of 20 trials | FR-04, QT-03 |
+| T-06: Unauthorized Access | Invalid token requests an existing document | HTTP 403 ACCESS_DENIED; no PDF or metadata change | FR-05 |
+
+### T-01: Normal Retrieval
+
+**Setup:**
+
+Store a fictional 1 MB PDF as DOC-104-01 version 2 on Node A.
+
+Create its AVAILABLE metadata record in PostgreSQL.
+
+**Input:**
+
+An authorized prosecutor requests version 2 through the GET endpoint.
+
+**Expected Result:**
+
+The system returns HTTP 200 and the complete PDF from Node A.
+
+The file size and SHA-256 checksum match the metadata.
+
+The retrieval should complete within two seconds in at least 19 of 20 measured attempts.
+
+### T-02: Document Version Correctness
+
+**Setup:**
+
+Node A is unavailable.
+
+Node B contains version 1 but does not contain verified version 2.
+
+**Input:**
+
+An authorized prosecutor requests version 2.
+
+**Expected Result:**
+
+The system returns HTTP 503 VERIFIED_COPY_UNAVAILABLE.
+
+No PDF is returned.
+
+The system must never substitute version 1 for version 2.
+
+### T-03: Interrupted Replication
+
+**Setup:**
+
+Node A contains the complete version 2 document.
+
+Node B begins with a PENDING replica record.
+
+**Input:**
+
+Start replication and interrupt the transfer before completion.
+
+**Expected Result:**
+
+Node B remains PENDING, COPYING, or INVALID rather than VERIFIED.
+
+A partial temporary file may remain.
+
+If Node A is unavailable, retrieval returns HTTP 503 instead of the partial file.
+
+After replication is retried successfully and the checksum matches, Node B becomes VERIFIED.
+
+A later request with Node A unavailable should return HTTP 200 from Node B.
+
+### T-04: Duplicate Upload Consistency
+
+**Setup:**
+
+Prepare two PDFs with different contents but the same case ID, document ID, and version.
+
+**Input:**
+
+Upload the first PDF, retry the identical upload, and then upload different contents using the same version.
+
+**Expected Result:**
+
+The first successful upload returns HTTP 201 Created.
+
+The identical retry returns HTTP 200 OK.
+
+The conflicting upload returns HTTP 409 DOCUMENT_VERSION_CONFLICT.
+
+The original PDF and metadata remain unchanged.
+
+Overlapping uploads must not create two conflicting AVAILABLE versions.
+
+### T-05: Node A Failure Recovery
+
+**Setup:**
+
+Node A and Node B both contain verified version 2.
+
+Stop Node A or make it unresponsive.
+
+**Input:**
+
+Send an authorized retrieval request for version 2.
+
+**Expected Result:**
+
+The service retrieves the verified document from Node B.
+
+The response contains HTTP 200 and the correct PDF.
+
+At least 19 out of 20 trials must complete within five seconds.
+
+Ten trials will use immediate connection refusal.
+
+Ten trials will use an unresponsive Node A.
+
+Failures, incorrect responses, and timeouts count as misses.
+
+### T-06: Unauthorized Access
+
+**Setup:**
+
+Store a valid document in the system.
+
+**Input:**
+
+Request the document using an invalid or unauthorized simulated token.
+
+**Expected Result:**
+
+The service returns HTTP 403 ACCESS_DENIED.
+
+No PDF is returned.
+
+The request does not modify any document data.
+
+### Baseline for Comparison
+
+The baseline uses a single storage node.
+
+It uses the same Document Access Service, PostgreSQL metadata, document fixture, test client, and checksum verification as the two-node design.
+
+The only difference is that replication and fallback retrieval are disabled.
+
+During normal operation, the baseline retrieves and verifies documents from Node A.
+
+When Node A fails, the baseline cannot retrieve the document and should return HTTP 503.
+
+The two-node design should continue retrieving the requested version when Node B has a verified replica.
+
+This comparison will help determine the additional availability provided by replication and its performance cost.
+
+### Test Workload
+
+The initial workload uses a fixed fictional PDF of 1 MiB, equal to 1,048,576 bytes.
+
+The same file contents will be used in both designs.
+
+All tests will run in the same controlled local environment.
+
+The testing setup will record:
+
+- Computer hardware and operating system
+- Python and PostgreSQL versions
+- Storage configuration
+- Connection timeout settings
+- Expected document checksum
+- Whether filesystem caches are warm
+- Node availability and failure conditions
+
+### Measurement Method
+
+A monotonic clock will be used to record elapsed time.
+
+For normal and failover retrieval, measurement starts immediately before the HTTP request is sent.
+
+Measurement ends after the complete verified PDF response is received.
+
+For replication, measurement starts when the transfer begins and ends after Node B contains a complete verified copy and its replica record becomes VERIFIED.
+
+Each measured attempt will record:
+
+| Measurement | Unit |
+| --- | --- |
+| Retrieval time | Milliseconds |
+| Replication time | Milliseconds |
+| Failover retrieval time | Milliseconds |
+| HTTP status | Status code |
+| Returned source | Node A or Node B |
+| Verification result | Pass or Fail |
+| Overall result | Pass or Fail |
+
+### Acceptance Criteria
+
+The performance targets remain the proposed values from Section 2.
+
+| Quality Target | Requirement | Acceptance |
+| --- | --- | --- |
+| QT-01 | Normal retrieval within 2 seconds | At least 19/20 successful attempts |
+| QT-02 | Replication within 3 seconds | At least 19/20 successful attempts |
+| QT-03 | Failover retrieval within 5 seconds | At least 19/20 successful attempts |
+| QT-04 | Correct version and checksum | Zero incorrect successful retrievals |
+
+The success percentage is calculated using:
+
+`Pass Rate = Successful Attempts / Total Attempts × 100`
+
+For example, 19 successful attempts out of 20 would produce a 95% pass rate.
+
+Any failed request, incorrect document, incomplete transfer, checksum mismatch, or result exceeding the time limit is counted as unsuccessful.
+
+The final measurements will report median and maximum latency, success rate, and failure categories.
+
+### Requirement-to-Test Traceability
+
+| Requirement or Rule | Main Interface or Algorithm | Related Tests |
+| --- | --- | --- |
+| FR-01, CR-03 | Document upload and uniqueness | T-04 |
+| FR-02, FR-05 | Authorized document retrieval | T-01, T-06 |
+| FR-03, CR-02 | Verified PDF replication | T-03 |
+| FR-04, CR-01 | Failure recovery and exact version | T-02, T-05 |
+| QT-01–QT-04 | Performance and correctness measurements | T-01, T-02, T-03, T-05 |
+
+### Test Execution Status
+
+These are planned test specifications.
+
+The expected outcomes have been defined before execution.
+
+The integrated service tests, interrupted-transfer demonstration, and full performance measurements have not yet been completed.
+
+Actual results, logs, database snapshots, and timing files will be collected during implementation and later assignments.
 
 ## 11. Operation, Maintenance, and Future Work
 
-### Operation and Maintenance
+### Main Design Risks
+
+| Risk | Consequence | Planned Mitigation |
+| --- | --- | --- |
+| Node A becomes unresponsive | Failover may exceed the five-second target | Apply a 1.5-second connection timeout and measure the complete response time |
+| Node B contains an incomplete replica | A corrupted or partial document could be returned | Use temporary files, replica verification states, and SHA-256 checks |
+| PostgreSQL and filesystem updates are not atomic together | Metadata and stored files may become inconsistent | Use STAGING states, immutable paths, and reconciliation |
+| Both storage nodes run on one physical computer | A host failure could affect both nodes | Clearly identify local tests as simulation; consider separate hosts later |
+| PostgreSQL becomes unavailable | Document metadata cannot be retrieved | Monitor database health and maintain backups |
+| Replication retries overlap or become stuck | Incorrect replica status or incomplete transfers may remain | Use job identifiers, retry coordination, and temporary-file cleanup |
+
+### Routine Operation and Maintenance
 
 The proposed system will require monitoring of the Document Access Service, PostgreSQL metadata database, and both storage nodes.
 
-The system should detect unavailable storage nodes, verify document versions and checksums, and maintain accurate metadata about document locations.
+An administrator should monitor:
 
-When Storage Node A becomes unavailable, the service should attempt retrieval from Storage Node B if a verified copy exists.
+- Storage-node availability
+- Document retrieval failures
+- Replication queue status
+- Age of pending replica operations
+- SHA-256 checksum mismatches
+- Request latency and timeout frequency
+- Database and storage capacity
+
+During startup, the system should inspect incomplete STAGING uploads and unfinished replica transfers.
+
+Old temporary files and failed replication jobs should be reconciled or removed.
+
+If a replica becomes corrupted or outdated, it must not be returned to users.
+
+The recovery process should copy the same immutable document version from a known verified source.
+
+It must never relabel version 1 as version 2.
+
+### Backup and Recovery
+
+PostgreSQL metadata and PDF files must be backed up separately.
+
+Restoring PostgreSQL alone does not restore PDF files stored on Nodes A and B.
+
+After restoration, recovered files must be checked against their expected document versions and SHA-256 checksums.
+
+Only complete matching files can be marked VERIFIED.
+
+The prototype should also document repeatable startup, shutdown, failure-injection, and cleanup procedures.
+
+### Main Remaining Risk
+
+The most important unresolved risk is whether the proposed system can complete failure detection, fallback retrieval, checksum verification, and delivery within the five-second failover target.
+
+The additional replica-verification process may also increase normal retrieval and replication time.
+
+These tradeoffs will be evaluated through repeated measurements.
 
 ### Future Work
 
-Future work will focus on improving replication reliability, document synchronization, and recovery from storage failures.
+Future work may include:
 
-One important question is how the system should handle a document update when Storage Node A fails before the updated file is replicated to Node B.
+- Replication recovery after process crashes
+- Handling concurrent updates from multiple writers
+- Simultaneous failure of both storage nodes
+- Metadata database failover
+- Independent physical storage hosts
+- Production authentication and authorization
+- Stronger auditing and confidentiality controls
+- Large-scale disaster recovery
 
-For example, if Node A contains version 2 but Node B contains only version 1, the system must not return version 1 when a user requests version 2.
+These features are outside the initial prototype scope.
 
-The current design addresses this problem by checking document versions and SHA-256 checksums before retrieval. Future implementation work will investigate how to recover incomplete replication operations and synchronize outdated replicas.
-
-Additional work may include handling simultaneous storage-node failures, metadata database recovery, and more advanced disaster recovery mechanisms.
-
+The immediate next priority is to implement the integrated document workflow and demonstrate interrupted replication recovery.
 
 ## 12. Revision History and References
 
