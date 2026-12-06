@@ -1,0 +1,22 @@
+# Reused from the feasibility experiment (evidence/feasibility/config), with one change:
+# both jails now block only the SSH port (iptables-multiport, port=ssh), so a ban never
+# blocks node traffic on port 8470 (Section 9, Decision 2).
+[sshd]
+enabled  = true
+backend  = polling
+logpath  = /var/log/auth.log
+maxretry = 5
+findtime = 3600
+bantime  = 3600
+action   = iptables-multiport[name=sshd, port=ssh]
+           blocklist-report[jail=sshd]
+
+# Shared bans: only the node adds them (fail2ban-client set shared banip <ip>).
+# No hook, so shared bans are never reported again; bantime -1, so only the node lifts them.
+[shared]
+enabled  = true
+backend  = polling
+filter   = blocklist-shared
+logpath  = /var/log/blocklist-shared.log
+bantime  = -1
+action   = iptables-multiport[name=shared, port=ssh]
