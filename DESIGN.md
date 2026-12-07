@@ -2,13 +2,12 @@
 
 **Student:** Kapil Tamang  
 **Project:** B05 – Resilient Case Management Services  
-**Last updated:** November 29, 2026  
-**Document status:** Assignment 4 design draft (prior feedback incorporated)
+**Last updated:** December 7, 2026  
+**Document status:** Assignment 5 – local implementation and recorded evidence
 
 ## Progress Note
 
-For Assignment 4, I completed the proposed persistent data model (Section 6), specified retrieval, upload and replication algorithms with interruption sequences (Section 7), documented adverse events and misuse responses (Section 8), and wrote tests with expected results and a single-node baseline (Section 10). I reconciled the API and timeout/retry details with the data design in Section 5, refined the build order in Section 9, and expanded the risks and maintenance plan in Section 11. Earlier Assignment 2 feedback remains addressed: the LADA document is motivation rather than proof of storage failures, duplicate version uploads have defined behavior, PostgreSQL metadata is distinct from PDF replication, and quality targets include failures/timeouts as misses. The only preliminary executed evidence remains the local two-directory checksum feasibility check from Assignment 3; the integrated database, HTTP services, fault demonstrations, and performance targets are planned rather than completed. The next step is to implement the smallest end-to-end service and then demonstrate the interrupted replica transfer in Assignment 5.
-
+For Assignment 5, I created a small locally runnable Python HTTP Document Access Service, added persistent SQLite metadata as a temporary substitute for the planned PostgreSQL database, and simulated two storage nodes with local folders.The service can upload an immutable fictional document version, retrieve it with checksum verification, copy the document to Node B, and return a verified replica when Node A is marked unavailable. I implemented the selected adverse scenario AS-02 with deterministic partial-transfer injection. The local tests passed, and raw HTTP response/state evidence and a loopback baseline benchmark are saved in the repository. I also added README startup and recovery instructions, a GitHub Actions workflow, and a locally run CI-equivalent test transcript. Hosted GitHub CI is not verified until this repository is pushed and the Actions job runs. Sections 4–8 identify deviations from the previously planned design. Sections 9–11 record implementation results, test evidence, and operational instructions. Section 12 records the feedback responses and revisions. The main remaining gap is replacing SQLite and local folder simulation with PostgreSQL and independent storage HTTP services, then measuring actual network timeouts and crash recovery.
 
 ## Contents
 
