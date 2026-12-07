@@ -1,0 +1,3 @@
+First trial (J21, J22): [('rejected-capacity', None), ('accepted', 'B')]
+Python 3.12.14 on Linux
+100/100 trials: one acceptance at B, one capacity rejection, final queues A=8 B=8.

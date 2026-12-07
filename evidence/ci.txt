@@ -1,0 +1,16 @@
+remote: Local post-receive CI: refs/heads/Raian-Pial at f851cd5cb41a326dd4642ce9f7a7580934664233        
+remote: Python 3.12.16        
+remote: {"submit": [202, {"job_id": "J100", "service": "A", "status": "accepted"}]}        
+remote: {"lookup": [200, {"job_id": "J100", "status": "waiting", "service": "A"}]}        
+remote: {"final": {"job_id": "J100", "status": "completed", "service": "A", "worker": "W1", "result": {"count": 3, "sum": 12, "mean": 4.0}}, "events": [{"seq": 1, "event": "accepted", "ms": 25.303, "job_id": "J100", "service": "A"}, {"seq": 3, "event": "start", "ms": 149.032, "job_id": "J100", "worker": "W1", "service": "A"}, {"seq": 4, "event": "complete", "ms": 151.627, "job_id": "J100", "worker": "W1", "service": "A"}], "passed": "T1"}        
+remote: {"job_id": "J21", "client_observed": "Remote end closed connection without response"}        
+remote: {"lookup": [200, {"job_id": "J21", "status": "waiting", "service": "A"}]}        
+remote: {"repeat": [409, {"job_id": "J21", "error": "duplicate-identifier"}]}        
+remote: {"final": {"job_id": "J21", "status": "completed", "service": "A", "worker": "W1", "result": {"count": 3, "sum": 12, "mean": 4.0}}, "events": [{"seq": 1, "event": "accepted", "ms": 3.079, "job_id": "J21", "service": "A"}, {"seq": 3, "event": "duplicate", "ms": 6.581, "job_id": "J21"}, {"seq": 4, "event": "start", "ms": 117.79, "job_id": "J21", "worker": "W1", "service": "A"}, {"seq": 5, "event": "complete", "ms": 119.032, "job_id": "J21", "worker": "W1", "service": "A"}], "passed": "T3"}        
+remote: {"passed": "T2", "replies": [[429, {"job_id": "J21", "status": "rejected-capacity"}], [202, {"job_id": "J22", "service": "B", "status": "accepted"}]], "final_queues": {"A": 8, "B": 8}}        
+remote: First trial (J21, J22): [('rejected-capacity', None), ('accepted', 'B')]        
+remote: Python 3.12.16 on Linux        
+remote: 100/100 trials: one acceptance at B, one capacity rejection, final queues A=8 B=8.        
+remote: PASS: integration and admission checks        
+To /tmp/tmp.UiKNFdhLOi/check.git
+ * [new branch]      HEAD -> Raian-Pial

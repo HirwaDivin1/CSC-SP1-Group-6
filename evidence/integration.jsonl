@@ -1,0 +1,8 @@
+{"submit": [202, {"job_id": "J100", "service": "A", "status": "accepted"}]}
+{"lookup": [200, {"job_id": "J100", "status": "waiting", "service": "A"}]}
+{"final": {"job_id": "J100", "status": "completed", "service": "A", "worker": "W3", "result": {"count": 3, "sum": 12, "mean": 4.0}}, "events": [{"seq": 1, "event": "accepted", "ms": 15.948, "job_id": "J100", "service": "A"}, {"seq": 3, "event": "start", "ms": 131.498, "job_id": "J100", "worker": "W3", "service": "A"}, {"seq": 4, "event": "complete", "ms": 132.484, "job_id": "J100", "worker": "W3", "service": "A"}], "passed": "T1"}
+{"job_id": "J21", "client_observed": "Remote end closed connection without response"}
+{"lookup": [200, {"job_id": "J21", "status": "waiting", "service": "A"}]}
+{"repeat": [409, {"job_id": "J21", "error": "duplicate-identifier"}]}
+{"final": {"job_id": "J21", "status": "completed", "service": "A", "worker": "W2", "result": {"count": 3, "sum": 12, "mean": 4.0}}, "events": [{"seq": 1, "event": "accepted", "ms": 2.804, "job_id": "J21", "service": "A"}, {"seq": 3, "event": "duplicate", "ms": 5.733, "job_id": "J21"}, {"seq": 4, "event": "start", "ms": 98.803, "job_id": "J21", "worker": "W2", "service": "A"}, {"seq": 5, "event": "complete", "ms": 99.733, "job_id": "J21", "worker": "W2", "service": "A"}], "passed": "T3"}
+{"passed": "T2", "replies": [[429, {"job_id": "J21", "status": "rejected-capacity"}], [202, {"job_id": "J22", "service": "B", "status": "accepted"}]], "final_queues": {"A": 8, "B": 8}}
