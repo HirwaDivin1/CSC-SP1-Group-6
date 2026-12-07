@@ -521,6 +521,22 @@ Simultaneous failures of both storage nodes, metadata database recovery, and lar
 
 Request timeouts, incomplete transfers, and concurrent document updates will be refined during implementation.
 
+### Implementation Reconciliation (Observed)
+
+The working HTTP path uses a Python `ThreadingHTTPServer` with `B05Service` in [app.py](app.py).
+
+Its metadata database is SQLite, not PostgreSQL, and Nodes A and B are separate local directories rather than independently running storage servers.
+
+The GET and PUT operations use loopback HTTP communication, but storage-node file access uses local Python filesystem operations.
+
+An administration endpoint allows the prototype to simulate Node A becoming unavailable. This is a controlled simulation rather than actual network timeout detection.
+
+The earlier architecture diagrams remain the target design and do not exactly represent the current implementation.
+
+The current prototype demonstrates document upload, retrieval, SHA-256 verification, replication, and simulated failure recovery.
+
+**Evidence:** [Demonstration HTTP trace](evidence/tests/demonstration.json).
+
 ## 5. Component Design and Interfaces
 
 ### Component Responsibility Table
@@ -707,6 +723,31 @@ The remaining details are the actual PostgreSQL migrations, authentication imple
 
 These will be finalized and tested during implementation.
 
+### Implemented Interface Snapshot
+
+The following interfaces were implemented in the local Python prototype.
+
+| Implemented HTTP Operation | Actual Response or Behavior |
+| --- | --- |
+| `PUT /cases/{case_id}/documents/{document_id}/versions/{version}` | HTTP 201 for a new document, HTTP 200 for an identical retry, or HTTP 409 for a document-version conflict |
+| `GET /cases/{case_id}/documents/{document_id}/versions/{version}` | HTTP 200 with a complete verified PDF, HTTP 404 for an unknown document, or HTTP 503 when no verified copy is available |
+| `POST /admin/replicate/cases/.../versions/{version}?interrupt=1` | Test-only interruption resulting in HTTP 503 TRANSFER_INTERRUPTED and Node B state INVALID |
+| `POST /admin/node-a?up=0` | Test-only operation that simulates Node A becoming unavailable |
+| `POST /admin/node-a?up=1` | Restores simulated Node A availability |
+| `GET /admin/state/cases/.../versions/{version}` | Displays the saved document and replica states for testing |
+
+Successful retrieval responses include the `X-Storage-Node` header, identifying whether Node A or Node B supplied the document.
+
+All endpoints use the simulated authorization token:
+
+`Bearer demo-prosecutor`
+
+The proposed 1.5-second real connection timeout is not yet implemented because the storage nodes currently use local directories instead of independent HTTP services.
+
+The PostgreSQL integration, transactional recovery, and actual storage-node network communication remain incomplete.
+
+The current prototype validates the `%PDF-` file header but does not fully validate the PDF structure. The benchmark fixture is synthetic test data rather than a viewable case document.
+
 ## 6. Data Structure Design
 
 ### Persistent Records, Ownership, and Sample Values
@@ -862,6 +903,54 @@ During recovery, the system will identify incomplete uploads, expired copying op
 The system may retry or clean these incomplete operations without modifying existing immutable versions.
 
 PostgreSQL backups alone are not sufficient to recover external PDF files, so document storage must also be backed up separately.
+
+### Actual Persistence Versus Target Schema
+
+The local prototype uses SQLite to store persistent metadata.
+
+Two database tables are currently implemented:
+
+**1. Document Versions**
+
+`versions(case_id, document_id, version, sha256, size_bytes, state)`
+
+The combination of case ID, document ID, and version is the primary key.
+
+**2. Replicas**
+
+`replicas(case_id, document_id, version, node, state)`
+
+The primary key includes the document identifiers and storage node.
+
+Node A and Node B store immutable document-version files in separate local directories.
+
+The PostgreSQL tables and additional fields proposed in the original data design, including cases, documents, request events, MIME types, and replica checksum fields, are not yet fully implemented.
+
+The system derives storage paths from validated document identifiers.
+
+### Observed Persistent State
+
+The interrupted replication test demonstrated the following state transitions:
+
+| Operation | Node B State |
+| --- | --- |
+| Before replication | PENDING |
+| Interrupted transfer | INVALID |
+| Successful retry | VERIFIED |
+
+An interrupted transfer leaves a partial temporary file, but the service does not treat that file as a verified replica.
+
+The test confirmed that a complete, checksum-matching replica becomes eligible for retrieval after successful replication.
+
+**Evidence:** [Saved-state snapshots](evidence/tests/demonstration.json).
+
+### Current Limitation
+
+The prototype does not yet guarantee atomic updates across the filesystem and database.
+
+A crash between publishing a file and committing metadata may require cleanup or reconciliation.
+
+This will be addressed when implementing the full PostgreSQL-backed system.
 
 ## 7. Algorithm Design and Execution
 
@@ -1164,6 +1253,52 @@ These rules protect:
 
 The system must never return a file unless its requested identity, version, byte length, and SHA-256 checksum are correct.
 
+### Algorithm Reconciliation
+
+The implemented Python prototype in [app.py](app.py) supports:
+
+- Document upload using a fixed document ID and version.
+- Detection of identical uploads and conflicting content.
+- Document retrieval from Node A.
+- SHA-256 checksum and file-size verification.
+- Document replication from Node A to Node B.
+- Simulated interruption of a file transfer.
+- Rejection of incomplete or corrupted replicas.
+- Retrieval from a verified Node B replica when Node A is simulated unavailable.
+
+The service buffers the entire 1 MiB test fixture before returning a successful HTTP response.
+
+An in-process reentrant lock coordinates operations within the running Python process.
+
+This does not provide coordination between independent server processes.
+
+### Observed Replication Behavior
+
+During the selected failure test, the Replication Worker copied only part of the file before the interruption was injected.
+
+The system marked Node B as INVALID rather than VERIFIED.
+
+When replication was retried successfully, the complete document was copied, verified using SHA-256, and marked VERIFIED.
+
+The Document Access Service then retrieved the correct file from Node B when Node A was simulated unavailable.
+
+### Remaining Algorithm Gaps
+
+The following parts are still planned:
+
+- Cross-process coordination.
+- PostgreSQL transactions.
+- Replication job identifiers.
+- Real network timeouts.
+- Recovery from unexpected storage-service process crashes.
+- Automatic stale-job recovery.
+
+The pseudocode developed for Assignment 4 remains the proposed final algorithm.
+
+The current implementation demonstrates a smaller working subset of that design.
+
+**Evidence:** [Raw demonstration results](evidence/tests/demonstration.json).
+
 ## 8. Failures and Security
 
 ### Adverse Scenarios and Recovery
@@ -1326,480 +1461,524 @@ Production authentication, advanced auditing, government security controls, and 
 
 SHA-256 is used to verify document integrity, but hashing alone does not provide authentication or authorization.
 
-## 9. Implementation and Feasibility
+### Observed AS-02: Interrupted Replication
 
-### Refined Minimal Implementation Path
+The selected adverse scenario, AS-02, was executed using the local prototype.
 
-The goal is to build the smallest working prototype that supports document storage, retrieval, replication, and failure recovery.
+**Scenario:** A PDF transfer from Storage Node A to Storage Node B is interrupted before the entire file has been copied.
 
-| Step | Implementation Task | Dependency | Related Requirements |
-| --- | --- | --- | --- |
-| 1 | Create the PostgreSQL schema, constraints, and fictional PDF fixtures | None | FR-01, CR-03 |
-| 2 | Implement document upload, immutable file storage, and duplicate upload handling | Step 1 | FR-01, CR-03 |
-| 3 | Implement authorized retrieval from Node A with checksum verification | Steps 1–2 | FR-02, FR-05, CR-01 |
-| 4 | Implement replication from A to B using temporary files and verification states | Steps 1–3 | FR-03, CR-02 |
-| 5 | Implement failure detection, timeouts, and fallback retrieval from Node B | Step 4 | FR-04, CR-01 |
-| 6 | Automate tests, failure injection, and performance measurements | Steps 1–5 | QT-01–QT-04 |
+**Test Setup:**
 
-### Implementation Step 1: Database and Files
+- Document ID: DOC-104-01
+- Requested Version: 2
+- Source: Storage Node A
+- Destination: Storage Node B
+- Test File Size: 1,048,576 bytes
+- Injected Interruption: After 524,288 bytes
 
-Create fictional PDF documents and define PostgreSQL tables for cases, documents, document versions, and replicas.
+**Expected Outcome:**
 
-Implement the unique keys and validation rules specified in Section 6.
+The interrupted replica should not be marked VERIFIED.
 
-### Implementation Step 2: Upload Operation
+When Node A is unavailable, the Document Access Service must return HTTP 503 rather than serving an incomplete PDF.
 
-Implement the proposed PUT endpoint.
+After successful replication is retried, Node B should become VERIFIED and provide the correct PDF.
 
-The upload process writes a complete PDF to Node A, calculates its SHA-256 checksum, and publishes the corresponding AVAILABLE metadata.
+**Actual Observation:**
 
-Identical retries are accepted, while uploads of different content using the same document version are rejected with HTTP 409 Conflict.
+The interrupted transfer left a partial `.part` file containing 524,288 bytes.
 
-### Implementation Step 3: Document Retrieval
+The system recorded the Node B replica state as INVALID.
 
-Implement the GET endpoint.
+With Node A simulated unavailable, the client received:
 
-The service validates authorization, queries PostgreSQL, and retrieves the requested PDF from Node A.
+`503 VERIFIED_COPY_UNAVAILABLE`
 
-The returned document must match the expected version, size, and checksum.
+No incomplete PDF was returned.
 
-### Implementation Step 4: Replication
+After restoring Node A and retrying replication, the system copied the complete document and verified its checksum.
 
-Implement the Replication Worker.
+Node B then changed to VERIFIED.
 
-The worker transfers a PDF from Node A to a temporary location on Node B.
-
-It verifies the complete file and marks Node B VERIFIED only after the checksums match.
-
-### Implementation Step 5: Failure Recovery
-
-Implement the proposed 1.5-second Node A connection timeout.
-
-When Node A fails, the service attempts retrieval from a verified Node B copy.
-
-If no verified copy exists, the service returns HTTP 503.
-
-### Implementation Step 6: Automated Testing
-
-Run the normal retrieval, correctness, interrupted replication, upload consistency, and failover tests specified in Section 10.
-
-Compare the single-node baseline with the two-node replicated design using identical fictional PDFs.
-
-### Feasibility Experiment FE-01
-
-**Question:**
-
-Can a verified replica be selected when Node A becomes unavailable without returning an outdated or corrupted document?
-
-**Procedure:**
-
-The preliminary Assignment 3 experiment used two local directories to simulate Nodes A and B.
-
-A sample PDF was copied between the directories, and SHA-256 checksums were used to compare file contents.
-
-The experiment considered normal retrieval, fallback retrieval, corrupted data, and outdated versions.
-
-**Reported Evidence:**
-
-The previous draft reported four successful local checks:
-
-1. Normal retrieval from Node A.
-2. Fallback retrieval from Node B.
-3. Rejection of corrupted file contents.
-4. Rejection of an outdated document version.
-
-The original test script and transcript still need to be included in the repository to make these observations reproducible.
+With Node A unavailable again, the Document Access Service successfully returned HTTP 200 and the complete PDF from Node B.
 
 **Finding:**
 
-The preliminary local simulation supports using checksum verification to identify valid replicas.
+The local experiment demonstrates that the implemented replica verification prevents a deliberately incomplete file from being returned.
 
-However, it does not establish performance or reliability across independent HTTP storage services.
+It also demonstrates successful recovery after a controlled retry.
 
-**Decision:**
+**Limitation:**
 
-Continue with the two-node architecture and require complete file verification before a replica is used.
+The interruption was deliberately injected into a local filesystem operation. A real network interruption, operating-system crash, or independent storage-server failure was not tested.
 
-### Current Implementation Status
+**Evidence:**
 
-| Item | Status |
+- [Raw HTTP and state results](evidence/tests/demonstration.json)
+- [Demonstration console output](evidence/tests/demo_stdout.txt)
+- [Local automated test results](evidence/tests/local_ci_stdout.txt)
+
+This result supports CR-01 (Document Version Correctness) and CR-02 (Replica Integrity) for the tested local scenario.
+
+## 9. Implementation and Feasibility
+
+### Working End-to-End Path (Assignment 5)
+
+For Assignment 5, I implemented a small Python HTTP prototype that demonstrates document upload, retrieval, replication, and simulated failure recovery.
+
+The implemented workflow begins when a client uploads a fictional 1 MiB document through the Document Access Service.
+
+The service validates the authorization token and document identifiers, calculates the SHA-256 checksum, saves the file on Storage Node A, and records its metadata in SQLite.
+
+When an authorized client requests the document, the service locates the correct version, retrieves the stored bytes, verifies the checksum, and returns HTTP 200 with the complete document.
+
+The response includes the `X-Storage-Node` header identifying the source node.
+
+The Replication Worker can also copy the document from Node A to Node B. Node B becomes VERIFIED only after the complete file passes checksum verification.
+
+When Node A is simulated unavailable, the service can retrieve the correct verified document from Node B.
+
+**Implementation:** [app.py](app.py)
+
+**Evidence:** [Raw demonstration](evidence/tests/demonstration.json)
+
+### Selected Adverse Path
+
+The selected adverse scenario is AS-02: interrupted replication.
+
+The test interrupts replication after 524,288 bytes of a 1,048,576-byte file have been copied.
+
+Node B remains INVALID, and its incomplete temporary file cannot be used for retrieval.
+
+When Node A is unavailable, the Document Access Service returns HTTP 503 VERIFIED_COPY_UNAVAILABLE.
+
+After restoring Node A and retrying replication, Node B becomes VERIFIED.
+
+The service can then retrieve the complete document from Node B when Node A is unavailable.
+
+This demonstrates the intended correctness behavior for a controlled local interruption.
+
+### Reproducible Startup and CI
+
+Setup and execution instructions are provided in [README.md](README.md).
+
+The prototype uses Python 3.10 or newer and does not require third-party Python packages.
+
+Run the following commands from the repository root:
+
+```bash
+python -m unittest discover -s tests -v
+python scripts/demo.py
+python scripts/benchmark.py
+```
+
+The project also includes a GitHub Actions workflow:
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml)
+
+The local CI-equivalent test command was executed successfully.
+
+**Observed Results:**
+
+- Automated Tests: 5
+- Passed: 5
+- Failed: 0
+
+**Raw Evidence:** [Local CI output](evidence/tests/local_ci_stdout.txt)
+
+The tested `app.py` source snapshot has SHA-256 fingerprint:
+
+`85c4947f1d48663f9d3c17ff825cad601c704ac6a732fb3527f3d7eaaa245bfc`
+
+The tested `tests/test_b05.py` source snapshot has SHA-256 fingerprint:
+
+`92d29e2f1b4657cbae856295bdf5be73ed94f7962d8bc2fda1d70db801b3dae9`
+
+These are file fingerprints rather than Git commit hashes.
+
+The hosted GitHub Actions workflow has not yet been verified. After pushing the repository, I will record the Git commit SHA, workflow result, and Actions run URL.
+
+### Built, Reused, Simulated, and Incomplete Components
+
+| Category | Assignment 5 Status |
 | --- | --- |
-| Local directory copy and checksum checks | Preliminary simulation described |
-| SQL schema and data rules | Designed |
-| Interface contracts | Designed |
-| Retrieval and replication pseudocode | Designed |
-| Integrated PostgreSQL and HTTP storage services | Planned |
-| Interrupted replication demonstration | Planned for Assignment 5 |
-| Performance measurements | Not yet completed |
+| Built and tested | Python HTTP upload/retrieval, checksum verification, document replication, interrupted-transfer injection, simulated failover, automated tests, and benchmark |
+| Reused | Python standard libraries including http.server, sqlite3, hashlib, unittest, and urllib |
+| Simulated | Authorized prosecutor, storage nodes as local directories, Node A outage, forced partial transfer, and SQLite metadata |
+| Incomplete | PostgreSQL integration, independent storage HTTP servers, real connection timeouts, actual node crashes, cross-process synchronization, and full crash recovery |
 
-### Next Steps and Evidence
+The current implementation is a working local prototype, not yet a fully distributed production system.
 
-The next implementation step is to connect the Document Access Service, PostgreSQL, Node A, and Node B.
+### Revised Implementation Path
 
-The project will then run the planned tests using identical 1 MB fictional PDFs.
+1. Completed the Python HTTP Document Access Service.
+2. Implemented persistent SQLite metadata and local document storage.
+3. Implemented version verification and SHA-256 checksum comparison.
+4. Implemented replication and a controlled interrupted-transfer scenario.
+5. Implemented simulated Node A failure and verified fallback retrieval.
+6. Executed automated normal and adverse tests.
+7. Recorded benchmark measurements against a single-node baseline.
+8. Next, replace SQLite with PostgreSQL.
+9. Next, implement independent HTTP services for Storage Nodes A and B.
+10. Next, test actual network timeouts, process crashes, and recovery behavior.
 
-Test scripts, logs, database snapshots, checksum results, and timing measurements will be saved under:
-
-`evidence/tests/`
-
-The preliminary feasibility experiment should be documented under:
-
-`evidence/feasibility/`
-
-Only actual recorded observations will be reported as completed results.
+The preliminary Assignment 3 feasibility experiment remains background information. The actual implementation evidence for Assignment 5 is recorded in the linked test and benchmark files.
 
 ## 10. Testing and Verification
 
-### Test Specifications
+### Test Environment and Source Revision
 
-The following tests are planned to verify normal operation, document correctness, adverse conditions, and upload consistency.
+The Assignment 5 tests were executed on December 7, 2026.
 
-Expected results are defined before test execution.
+**Test Environment:**
 
-| Test ID | Setup and Input | Expected Result | Related Requirements |
-| --- | --- | --- | --- |
-| T-01: Normal Retrieval | Store DOC-104-01 version 2 on Node A; authorized prosecutor requests version 2 | HTTP 200, correct PDF from A, matching checksum, no metadata changes | FR-02, CR-01, QT-01 |
-| T-02: Outdated Replica | Node A unavailable; Node B contains only version 1; request version 2 | HTTP 503 VERIFIED_COPY_UNAVAILABLE; no PDF returned | FR-04, FR-05, CR-01 |
-| T-03: Interrupted Replication | Interrupt copying version 2 from A to B before completion | Node B remains unverified; incomplete file rejected; successful retry restores valid replica | FR-03, CR-02 |
-| T-04: Duplicate Upload | Upload the same document version twice, then attempt different content using the same version | Identical retry returns 200; conflicting upload returns 409; original file unchanged | FR-01, CR-03 |
-| T-05: Failure Recovery | Node A unavailable; Node B contains verified version 2 | HTTP 200 from B with matching checksum; within five seconds for at least 19 of 20 trials | FR-04, QT-03 |
-| T-06: Unauthorized Access | Invalid token requests an existing document | HTTP 403 ACCESS_DENIED; no PDF or metadata change | FR-05 |
+- Operating System: Linux 6.18.64 x86_64
+- Python Version: 3.13.5
+- Metadata Database: SQLite
+- Storage Nodes: Two local directories
+- HTTP Client and Server: Localhost (127.0.0.1)
+- Test File Size: 1,048,576 bytes (1 MiB)
+- Benchmark Workload: 20 measured HTTP requests per scenario, after one warm-up request
 
-### T-01: Normal Retrieval
+The test file contains synthetic data with a PDF header and is used for checking byte transfer and verification rather than PDF viewing.
 
-**Setup:**
+Raw evidence:
 
-Store a fictional 1 MB PDF as DOC-104-01 version 2 on Node A.
+- [Automated Test Output](evidence/tests/local_ci_stdout.txt)
+- [Demonstration Results](evidence/tests/demonstration.json)
 
-Create its AVAILABLE metadata record in PostgreSQL.
-
-**Input:**
-
-An authorized prosecutor requests version 2 through the GET endpoint.
-
-**Expected Result:**
-
-The system returns HTTP 200 and the complete PDF from Node A.
-
-The file size and SHA-256 checksum match the metadata.
-
-The retrieval should complete within two seconds in at least 19 of 20 measured attempts.
-
-### T-02: Document Version Correctness
+### T-01: Normal Document Retrieval
 
 **Setup:**
 
-Node A is unavailable.
+Create a fresh SQLite database and empty storage directories.
 
-Node B contains version 1 but does not contain verified version 2.
+Upload fictional document DOC-104-01, version 2, for case LADA-DEMO-104.
 
-**Input:**
+**Expected Outcome:**
 
-An authorized prosecutor requests version 2.
+The upload returns HTTP 201 Created.
 
-**Expected Result:**
+An authorized retrieval request returns HTTP 200 with the complete file from Node A.
 
-The system returns HTTP 503 VERIFIED_COPY_UNAVAILABLE.
+The returned file must match the expected SHA-256 checksum.
 
-No PDF is returned.
+**Actual Observation:**
 
-The system must never substitute version 1 for version 2.
+- Upload Response: HTTP 201 Created
+- Retrieval Response: HTTP 200 OK
+- Source: Storage Node A
+- Returned File Size: 1,048,576 bytes
+- SHA-256 Comparison: Matched
 
-### T-03: Interrupted Replication
+The normal retrieval test passed.
 
-**Setup:**
+**Implementation Revision:**
 
-Node A contains the complete version 2 document.
+The Python application implements HTTP PUT and GET operations, persistent document-version metadata, checksum verification, and the `X-Storage-Node` response header.
 
-Node B begins with a PENDING replica record.
+This is the initial implementation of the working path rather than a revision made after a previously observed test failure.
 
-**Input:**
+**Raw Evidence:**
 
-Start replication and interrupt the transfer before completion.
+[demonstration.json](evidence/tests/demonstration.json)
 
-**Expected Result:**
+[demo_stdout.txt](evidence/tests/demo_stdout.txt)
 
-Node B remains PENDING, COPYING, or INVALID rather than VERIFIED.
-
-A partial temporary file may remain.
-
-If Node A is unavailable, retrieval returns HTTP 503 instead of the partial file.
-
-After replication is retried successfully and the checksum matches, Node B becomes VERIFIED.
-
-A later request with Node A unavailable should return HTTP 200 from Node B.
-
-### T-04: Duplicate Upload Consistency
+### T-03: Interrupted Replication (Selected Adverse Test)
 
 **Setup:**
 
-Prepare two PDFs with different contents but the same case ID, document ID, and version.
+Node A stores the complete version 2 document.
 
-**Input:**
+Node B initially has no verified version 2 replica.
 
-Upload the first PDF, retry the identical upload, and then upload different contents using the same version.
+Replication begins and is intentionally interrupted after 524,288 bytes.
 
-**Expected Result:**
+**Expected Outcome:**
 
-The first successful upload returns HTTP 201 Created.
+Node B must not become VERIFIED after an incomplete transfer.
 
-The identical retry returns HTTP 200 OK.
+With Node A unavailable, retrieval must return HTTP 503 instead of an incomplete document.
 
-The conflicting upload returns HTTP 409 DOCUMENT_VERSION_CONFLICT.
+After a successful replication retry, Node B should become VERIFIED and support fallback retrieval.
 
-The original PDF and metadata remain unchanged.
+**Actual Observation:**
 
-Overlapping uploads must not create two conflicting AVAILABLE versions.
+1. Replication began from Node A to Node B.
+2. The transfer was interrupted after 524,288 bytes.
+3. The replication operation returned HTTP 503 TRANSFER_INTERRUPTED.
+4. Node B's saved state became INVALID.
+5. With Node A unavailable, retrieval returned HTTP 503 VERIFIED_COPY_UNAVAILABLE.
+6. Node A was restored and replication was retried.
+7. The full file passed SHA-256 verification.
+8. Node B changed to VERIFIED.
+9. With Node A unavailable again, the service returned HTTP 200 with the correct document from Node B.
 
-### T-05: Node A Failure Recovery
+**Result:**
 
-**Setup:**
+The selected adverse test passed in the local simulation.
 
-Node A and Node B both contain verified version 2.
+The incomplete replica was rejected, and the successful retry produced a valid fallback copy.
 
-Stop Node A or make it unresponsive.
+**Implementation Revision:**
 
-**Input:**
+The replication algorithm uses temporary files, intermediate replica states, controlled interruption injection, checksum verification, and cleanup during successful retry.
 
-Send an authorized retrieval request for version 2.
+This was the first implemented version of the mechanism, not a documented correction to a previously failing program.
 
-**Expected Result:**
+**Raw Evidence:**
 
-The service retrieves the verified document from Node B.
+[demonstration.json](evidence/tests/demonstration.json)
 
-The response contains HTTP 200 and the correct PDF.
+[demo_stdout.txt](evidence/tests/demo_stdout.txt)
 
-At least 19 out of 20 trials must complete within five seconds.
+### CI Check
 
-Ten trials will use immediate connection refusal.
+The local CI-equivalent command was executed:
 
-Ten trials will use an unresponsive Node A.
+```bash
+python -m unittest discover -s tests -v
+```
 
-Failures, incorrect responses, and timeouts count as misses.
+**Observed Results:**
 
-### T-06: Unauthorized Access
-
-**Setup:**
-
-Store a valid document in the system.
-
-**Input:**
-
-Request the document using an invalid or unauthorized simulated token.
-
-**Expected Result:**
-
-The service returns HTTP 403 ACCESS_DENIED.
-
-No PDF is returned.
-
-The request does not modify any document data.
-
-### Baseline for Comparison
-
-The baseline uses a single storage node.
-
-It uses the same Document Access Service, PostgreSQL metadata, document fixture, test client, and checksum verification as the two-node design.
-
-The only difference is that replication and fallback retrieval are disabled.
-
-During normal operation, the baseline retrieves and verifies documents from Node A.
-
-When Node A fails, the baseline cannot retrieve the document and should return HTTP 503.
-
-The two-node design should continue retrieving the requested version when Node B has a verified replica.
-
-This comparison will help determine the additional availability provided by replication and its performance cost.
-
-### Test Workload
-
-The initial workload uses a fixed fictional PDF of 1 MiB, equal to 1,048,576 bytes.
-
-The same file contents will be used in both designs.
-
-All tests will run in the same controlled local environment.
-
-The testing setup will record:
-
-- Computer hardware and operating system
-- Python and PostgreSQL versions
-- Storage configuration
-- Connection timeout settings
-- Expected document checksum
-- Whether filesystem caches are warm
-- Node availability and failure conditions
-
-### Measurement Method
-
-A monotonic clock will be used to record elapsed time.
-
-For normal and failover retrieval, measurement starts immediately before the HTTP request is sent.
-
-Measurement ends after the complete verified PDF response is received.
-
-For replication, measurement starts when the transfer begins and ends after Node B contains a complete verified copy and its replica record becomes VERIFIED.
-
-Each measured attempt will record:
-
-| Measurement | Unit |
+| Measurement | Result |
 | --- | --- |
-| Retrieval time | Milliseconds |
-| Replication time | Milliseconds |
-| Failover retrieval time | Milliseconds |
-| HTTP status | Status code |
-| Returned source | Node A or Node B |
-| Verification result | Pass or Fail |
-| Overall result | Pass or Fail |
+| Tests Executed | 5 |
+| Passed | 5 |
+| Failed | 0 |
+| Local CI Result | PASS |
+| Hosted GitHub Actions Result | Not yet verified |
 
-### Acceptance Criteria
+The GitHub Actions workflow is prepared but its remote execution result must be recorded after pushing the repository.
 
-The performance targets remain the proposed values from Section 2.
+**Evidence:** [Local CI Output](evidence/tests/local_ci_stdout.txt)
 
-| Quality Target | Requirement | Acceptance |
-| --- | --- | --- |
-| QT-01 | Normal retrieval within 2 seconds | At least 19/20 successful attempts |
-| QT-02 | Replication within 3 seconds | At least 19/20 successful attempts |
-| QT-03 | Failover retrieval within 5 seconds | At least 19/20 successful attempts |
-| QT-04 | Correct version and checksum | Zero incorrect successful retrievals |
+### Actual Benchmark and Baseline Comparison
 
-The success percentage is calculated using:
+The benchmark compared a single-node baseline with the proposed two-node replicated approach.
 
-`Pass Rate = Successful Attempts / Total Attempts × 100`
+Both configurations used the same test file, HTTP client, SQLite metadata, local machine, and SHA-256 verification method.
 
-For example, 19 successful attempts out of 20 would produce a 95% pass rate.
+Each scenario used 20 measured requests after one warm-up.
 
-Any failed request, incorrect document, incomplete transfer, checksum mismatch, or result exceeding the time limit is counted as unsuccessful.
+| Scenario | Correct Retrievals | Median Latency | Maximum Latency |
+| --- | --- | --- | --- |
+| Single node, Node A available | 20/20 | 1.943 ms | 2.641 ms |
+| Two nodes, Node A available | 20/20 | 1.882 ms | 22.233 ms |
+| Single node, Node A unavailable | 0/20 | N/A | N/A |
+| Two nodes, Node A unavailable and B verified | 20/20 | 1.934 ms | 3.690 ms |
 
-The final measurements will report median and maximum latency, success rate, and failure categories.
+### Benchmark Measurement Procedure
 
-### Requirement-to-Test Traceability
+The benchmark used a monotonic high-resolution clock through Python's `perf_counter_ns()`.
 
-| Requirement or Rule | Main Interface or Algorithm | Related Tests |
-| --- | --- | --- |
-| FR-01, CR-03 | Document upload and uniqueness | T-04 |
-| FR-02, FR-05 | Authorized document retrieval | T-01, T-06 |
-| FR-03, CR-02 | Verified PDF replication | T-03 |
-| FR-04, CR-01 | Failure recovery and exact version | T-02, T-05 |
-| QT-01–QT-04 | Performance and correctness measurements | T-01, T-02, T-03, T-05 |
+Timing began immediately before the HTTP request was submitted.
 
-### Test Execution Status
+Timing ended after the complete response was received.
 
-These are planned test specifications.
+Each trial recorded:
 
-The expected outcomes have been defined before execution.
+- Elapsed time in milliseconds
+- HTTP response status
+- Storage node used
+- Whether the returned bytes matched the expected SHA-256 checksum
+- Whether the request succeeded or failed
 
-The integrated service tests, interrupted-transfer demonstration, and full performance measurements have not yet been completed.
+A request counted as successful only when it returned the correct complete document.
 
-Actual results, logs, database snapshots, and timing files will be collected during implementation and later assignments.
+The single-node baseline did not use replication.
+
+When Node A was unavailable, all 20 baseline retrieval requests failed to return a document.
+
+The two-node simulation successfully retrieved the verified copy from Node B in all 20 failover trials.
+
+**Raw Measurements:**
+
+[benchmark.json](evidence/benchmark/benchmark.json)
+
+**Benchmark Program:**
+
+[benchmark.py](scripts/benchmark.py)
+
+### Findings
+
+The benchmark demonstrates that the local prototype can retrieve a verified replica when Node A is simulated unavailable.
+
+It also shows that the single-node baseline cannot return the document when its only storage node is unavailable.
+
+The measured retrieval times were approximately two milliseconds in the tested local scenarios.
+
+These numbers are actual observations from a local machine, not predictions of performance on independent servers.
+
+The proposed two-second normal retrieval and five-second failover targets remain future acceptance criteria for the full system.
+
+The three-second replication target has not yet been measured through a repeated benchmark.
+
+### Limitations
+
+The benchmark used loopback HTTP and local directories.
+
+It did not measure:
+
+- Real network transfer delays
+- Independent server failures
+- PostgreSQL performance
+- Concurrent user workloads
+- Recovery after unexpected process crashes
+- Actual connection timeout behavior
+- Repeated replication-completion latency
+
+Therefore, the results demonstrate correctness and timing for the controlled local prototype, not production distributed-system reliability.
+
+### Remaining Work and Recovery Plan
+
+All five automated tests passed in the recorded local run.
+
+However, several requirements from the target architecture remain incomplete.
+
+The next implementation phase will replace SQLite with PostgreSQL and introduce independent HTTP storage servers.
+
+I will then test stopping Node B during transfer, recording partial state, restarting the storage process, and verifying successful replication recovery.
+
+I will also collect the hosted GitHub Actions result after pushing the repository.
+
+These additional tests will help determine whether the complete system satisfies the proposed performance and recovery requirements.
 
 ## 11. Operation, Maintenance, and Future Work
 
-### Main Design Risks
+### Startup Instructions
 
-| Risk | Consequence | Planned Mitigation |
-| --- | --- | --- |
-| Node A becomes unresponsive | Failover may exceed the five-second target | Apply a 1.5-second connection timeout and measure the complete response time |
-| Node B contains an incomplete replica | A corrupted or partial document could be returned | Use temporary files, replica verification states, and SHA-256 checks |
-| PostgreSQL and filesystem updates are not atomic together | Metadata and stored files may become inconsistent | Use STAGING states, immutable paths, and reconciliation |
-| Both storage nodes run on one physical computer | A host failure could affect both nodes | Clearly identify local tests as simulation; consider separate hosts later |
-| PostgreSQL becomes unavailable | Document metadata cannot be retrieved | Monitor database health and maintain backups |
-| Replication retries overlap or become stuck | Incorrect replica status or incomplete transfers may remain | Use job identifiers, retry coordination, and temporary-file cleanup |
+The Assignment 5 local prototype requires Python 3.10 or newer.
 
-### Routine Operation and Maintenance
+No external Python packages are required.
 
-The proposed system will require monitoring of the Document Access Service, PostgreSQL metadata database, and both storage nodes.
+From the project repository root, start the Document Access Service:
 
-An administrator should monitor:
+```bash
+python app.py --data-dir .demo-data --port 8765
+```
 
-- Storage-node availability
-- Document retrieval failures
-- Replication queue status
-- Age of pending replica operations
-- SHA-256 checksum mismatches
-- Request latency and timeout frequency
-- Database and storage capacity
+The service uses `.demo-data` for persistent SQLite metadata and document storage.
 
-During startup, the system should inspect incomplete STAGING uploads and unfinished replica transfers.
+The authorized test client uses the simulated bearer token:
 
-Old temporary files and failed replication jobs should be reconciled or removed.
+`Bearer demo-prosecutor`
 
-If a replica becomes corrupted or outdated, it must not be returned to users.
+Complete upload and retrieval examples are provided in [README.md](README.md).
 
-The recovery process should copy the same immutable document version from a known verified source.
+To run automated tests:
 
-It must never relabel version 1 as version 2.
+```bash
+python -m unittest discover -s tests -v
+```
 
-### Backup and Recovery
+To run the complete controlled demonstration:
 
-PostgreSQL metadata and PDF files must be backed up separately.
+```bash
+python scripts/demo.py
+```
 
-Restoring PostgreSQL alone does not restore PDF files stored on Nodes A and B.
+To reproduce the benchmark:
 
-After restoration, recovered files must be checked against their expected document versions and SHA-256 checksums.
+```bash
+python scripts/benchmark.py
+```
 
-Only complete matching files can be marked VERIFIED.
+### Recovery After Interrupted Replication
 
-The prototype should also document repeatable startup, shutdown, failure-injection, and cleanup procedures.
+When replication is interrupted, Node B must not be treated as a verified storage location.
 
-### Main Remaining Risk
+The recovery procedure is:
 
-The most important unresolved risk is whether the proposed system can complete failure detection, fallback retrieval, checksum verification, and delivery within the five-second failover target.
+1. Inspect Node B's replica status using the test-only administration endpoint.
+2. Confirm that an incomplete transfer is marked INVALID.
+3. Restore Node A availability.
+4. Retry replication without injecting an interruption.
+5. Verify that the complete file matches the expected SHA-256 checksum.
+6. Confirm that Node B becomes VERIFIED.
+7. Simulate Node A being unavailable again.
+8. Retrieve the document from Node B and confirm HTTP 200 with the correct file.
 
-The additional replica-verification process may also increase normal retrieval and replication time.
+The incomplete replica must never be manually marked VERIFIED without checking its contents.
 
-These tradeoffs will be evaluated through repeated measurements.
+**Evidence:** [Recovery Demonstration](evidence/tests/demonstration.json)
 
-### Future Work
+### Shutdown and Persistence
 
-Future work may include:
+The service can be stopped using Ctrl+C.
 
-- Replication recovery after process crashes
-- Handling concurrent updates from multiple writers
-- Simultaneous failure of both storage nodes
-- Metadata database failover
-- Independent physical storage hosts
-- Production authentication and authorization
-- Stronger auditing and confidentiality controls
-- Large-scale disaster recovery
+SQLite metadata and stored PDF files remain under the configured data directory after shutdown.
 
-These features are outside the initial prototype scope.
+The simulated Node A availability flag resets when the application restarts because it is stored in memory.
 
-The immediate next priority is to implement the integrated document workflow and demonstrate interrupted replication recovery.
+A new empty data directory should be used when repeating a test from a clean state.
+
+### Maintenance Considerations
+
+The prototype requires monitoring of document availability, replica status, checksum failures, and incomplete transfers.
+
+Temporary `.part` files should be cleaned only when they are not being used by an active transfer.
+
+Automatic cleanup after successful replication retry is implemented.
+
+However, automatic recovery after unexpected process crashes is not yet complete.
+
+The prototype also does not guarantee atomic filesystem and database changes during a crash.
+
+### Security Limitations
+
+The current authorization system uses a fixed demonstration token.
+
+The administration endpoints are intended only for local testing.
+
+The service must not be exposed publicly or used with confidential criminal case information.
+
+Production authentication, secure transport, access auditing, and stronger authorization remain future requirements.
+
+### Remaining Risks
+
+The most important remaining risk is that a local shared-host simulation does not accurately measure real distributed-system failures.
+
+The current implementation has not tested independent storage-node crashes, actual network timeouts, or PostgreSQL recovery.
+
+Future development will address these limitations and evaluate whether verified failover can meet the proposed five-second target.
+
+### Next Action
+
+The next implementation phase will introduce two separate HTTP storage services and PostgreSQL metadata.
+
+I will then repeat the normal retrieval, interrupted transfer, and failover tests using real process failures and measured network communication.
+
+### Question for Feedback
+
+Is the current controlled interrupted-transfer experiment sufficient for this checkpoint, or should the next demonstration prioritize stopping an actual independent storage-server process during replication?
 
 ## 12. Revision History and References
 
-### Feedback-Response Record
+### Feedback-Response and Design Updates
 
-| Feedback or Issue | Revision Made | Affected Sections |
+| Previous Feedback or Issue | Assignment 5 Revision | Remaining Work |
 | --- | --- | --- |
-| Storage-node failure scenario lacked direct evidence | Clarified that the LADA RFP provides case-management motivation, while storage-node failure is a fictional experimental scenario | Sections 1–2 |
-| Duplicate document ID/version behavior was undefined | Added identical retry handling, HTTP 409 conflicts, immutable versions, and database uniqueness rules | Sections 2, 5–7, 10 |
-| Performance measurement conditions were unclear | Defined file size, timeout behavior, trial counts, baseline, timing boundaries, and failed-attempt rules | Sections 2, 5, 10 |
-| PostgreSQL replication was confused with PDF replication | Distinguished metadata storage from separate PDF file transfer and verification | Sections 3, 5–9 |
-| Data design needed persistent records and relationships | Added PostgreSQL records, field types, sample values, ownership, keys, and relationships | Section 6 |
-| Algorithms and overlapping operations needed explanation | Added retrieval, upload, and replication pseudocode, sequence diagrams, and retry rules | Section 7 |
-| Failure outcomes and misuse cases needed definition | Added five adverse scenarios, two misuse cases, and a selected demonstration plan | Section 8 |
-| Testing needed expected outcomes before execution | Added six test specifications, baseline comparison, workload, and measurement procedure | Section 10 |
-| Implementation dependencies and maintenance risks needed clarification | Refined the implementation sequence and added risks, recovery procedures, and maintenance considerations | Sections 9 and 11 |
-| Project documentation needed updating | Updated the header, progress note, section structure, and revision history | Document header, progress note, Section 12 |
-
-### Outstanding Questions for Oral Review
-
-1. Will a 1.5-second Node A connection timeout allow the system to meet the five-second failover target when Node A becomes unresponsive?
-
-2. How should the prototype recover safely if a filesystem write succeeds but the PostgreSQL transaction fails before completion?
-
-3. After confirming correctness in the local environment, should the prototype be extended to use separate physical storage hosts?
+| Storage-node failures were not supported by direct LADA evidence | Continued identifying the failure scenario as a fictional prototype experiment | No evidence of actual LADA storage-failure frequency |
+| Duplicate document ID and version behavior was unclear | Implemented HTTP 200 for identical retries and HTTP 409 for conflicting content | Cross-process transactional recovery remains incomplete |
+| Performance test setup was unclear | Recorded workload, environment, 20 trials per scenario, timing units, and raw measurements | Real network timeout measurements remain incomplete |
+| PostgreSQL replication was confused with PDF replication | Separated SQLite metadata simulation from local PDF file replication | PostgreSQL and independent storage services still required |
+| Normal and adverse evidence was previously missing | Implemented and executed normal retrieval and interrupted replication tests | Real storage-service process interruption not tested |
+| CI and reproducibility were required | Added README instructions, GitHub Actions configuration, and local CI output | Hosted Actions results must be recorded after pushing |
+| Design needed to match the actual implementation | Updated Sections 4–8 with observed implementation status and limitations | Architecture diagrams still represent the target design |
+| Documentation required current progress and revisions | Updated the progress note, Sections 9–12, and evidence links | New instructor or peer feedback after Assignment 4 has not been supplied |
 
 ### Revision History
 
 | Date | Assignment | Changes |
 | --- | --- | --- |
-| November 9, 2026 | Assignment 1 | Defined the problem, stakeholders, initial workflow, and project scope |
+| November 9, 2026 | Assignment 1 | Defined the problem, stakeholders, workflow, and scope |
 | November 16, 2026 | Assignment 2 | Defined functional requirements, correctness rules, quality targets, and alternatives |
-| November 22, 2026 | Assignment 3 | Selected the two-node design, defined architecture and interfaces, and documented preliminary feasibility work |
-| November 22, 2026 | Feedback Revision | Clarified upload conflicts, source limitations, timing conditions, and PDF replication |
-| November 29, 2026 | Assignment 4 Draft | Completed data structures, algorithms, failure scenarios, test planning, implementation refinements, and maintenance risks |
+| November 22, 2026 | Assignment 3 | Selected the two-node design, created architecture and interfaces, and documented feasibility work |
+| November 29, 2026 | Assignment 4 | Completed data structures, pseudocode, failure scenarios, and test specifications |
+| December 7, 2026 | Assignment 5 | Implemented the local HTTP prototype, executed normal and adverse tests, measured the baseline, added README and CI workflow, and reconciled the design |
 
 ### References
 
@@ -1811,4 +1990,10 @@ https://camisvr.co.la.ca.us/LACoBids/BidLookUp/BidDetail?BidNumber=RFP-DA-IT01
 
 https://www.postgresql.org/docs/current/high-availability.html
 
-**Scope Note:** The references provide background for the project. They do not establish that the proposed student prototype is deployed at LADA or that its performance targets have already been achieved.
+### Scope Note
+
+The LADA RFP provides motivation for researching reliable case-document access.
+
+The storage-node failure scenarios and benchmark measurements belong to the fictional student prototype.
+
+They are not measurements of LADA's production systems.
