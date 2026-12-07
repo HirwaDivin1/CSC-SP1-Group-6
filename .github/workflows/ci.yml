@@ -1,1 +1,36 @@
 
+name: B05 Assignment 5 CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  b05-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run automated tests
+        run: python -m unittest discover -s my-project/tests -v
+
+      - name: Run demonstration
+        run: python my-project/scripts/demo.py
+
+      - name: Run benchmark
+        run: python my-project/scripts/benchmark.py
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b05-assignment5-evidence
+          path: my-project/evidence/
+
