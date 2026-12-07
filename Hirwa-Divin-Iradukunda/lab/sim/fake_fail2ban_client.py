@@ -25,7 +25,11 @@ elif len(a) == 4 and a[:2] == ["set", "shared"] and a[2] in ("banip", "unbanip")
         banned.append(a[3])
     elif a[2] == "unbanip" and a[3] in banned:
         banned.remove(a[3])
-    json.dump(banned, open(path, "w"))
+    # Write a new file and rename it over the old one, so a reader never sees a half-written file.
+    tmp = path + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(banned, f)
+    os.replace(tmp, path)
     print(1)
 else:
     print("ERROR unsupported", a, file=sys.stderr)
