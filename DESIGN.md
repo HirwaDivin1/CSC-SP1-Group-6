@@ -347,7 +347,7 @@ The Week 5 implementation follows the locked operations above. Input validation 
 
 ### Working path
 
-Run `python3 demo.py check` from the repository root. A client submits an integer list to the coordinator, a separate worker claims and computes the summary, and the client reads the completed record by ID. Both fixed round-robin and coordinated routing use the same endpoints. The coordinated policy also transfers idle workers. Python supplies the HTTP server, process creation, queues and lock. The test driver supplies synthetic data, controlled worker startup and the dropped reply. Persistent live state, deployment on separate machines and the full quality-target evaluation remain open.
+A client submits an integer list to the coordinator, a separate worker claims and computes the summary, and the client reads the completed record by ID. Both fixed round-robin and coordinated routing use the same endpoints. The coordinated policy also transfers idle workers. Python supplies the HTTP server, process creation, queues and lock. The test driver supplies synthetic data, controlled worker startup and the dropped reply. Persistent live state, deployment on separate machines and the full quality-target evaluation remain open.
 
 [Run instructions](README.md) · [Coordinator and worker](coordinator.py) · [Driver and tests](demo.py)
 
