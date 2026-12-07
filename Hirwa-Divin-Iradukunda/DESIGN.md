@@ -3,19 +3,19 @@
 **Author:** Hirwa Divin Iradukunda  
 **Course:** CSC 59866  
 **Selected project and option:** Distributed SSH blocklist across independent research campuses (motivated by National Science Foundation (NSF) award 2613277)  
-**Current assignment:** 4  
-**Commit deadline:** November 30, 2026, at 6:30 p.m. New York time  
-**Monday presentation:** November 30, 2026, at 6:30 p.m. New York time  
-**Last updated:** November 30, 2026  
+**Current assignment:** 5  
+**Commit deadline:** December 7, 2026, at 6:30 p.m. New York time  
+**Monday presentation:** December 7, 2026, at 6:30 p.m. New York time  
+**Last updated:** December 7, 2026  
 **Document status:** Proposed
 
 ## Progress note
 
-> - **What changed:** Added Sections 6–8 (SQLite records, pseudocode with normal and lost-reply sequences, adverse/misuse cases), the Section 10 test plan, and the Section 11 draft; refined Section 9's build path and resolved Section 5's open items.
-> - **What I learned:** Holding one lock during `RECORD` prevents concurrent reports from both reading "1 of 2" and missing a ban, while committing `ban_pending` before calling `fail2ban-client` lets `START` or the expiry timer recover interrupted bans.
-> - **Main open issues:** Unsigned reports (M1): until signatures arrive in Semester II, a machine that fakes two members' addresses could cause a shared ban. Also, the clock tolerance between real campuses.
-> - **Next step:** Build the minimal path in Assignment 5 and run T1–T3, including the `fail2ban`-unavailable demonstration.
-> - **Feedback:** Linked in the [Section 12 response record](#12-revision-history-and-references) (covering Sections 1–5 and 12); Assignment 3 feedback was not posted by November 29.
+> - **What changed:** Built the working path in Python (`node/`, `lab/`, `README.md`) and GitHub Actions CI; updated Sections 9–11 with container-lab results, observed T1 and T3 evidence, the 20-address benchmark (Table 13), and operational runbooks; reconciled Sections 1–8 and 12 with the implementation. 
+> - **What I learned:** Running in Docker containers enabled CI but left all nodes sharing one clock, deferring multi-clock checks. The benchmark also uncovered a 2-second delay when a campus's own local ban completes k, as fail2ban's `banip` appears to wait on the active ban hook.
+> - **Main open issues:** Fixing the hook-`banip` wait, running T2 and T4–T7 in containers (T4 and T7 need separate clocks), and unsigned reports (M1) until Semester II.
+> - **Next step:** Assignment 6: fix the 2-second hook wait, run the remaining tests, and finalize Section 11.
+> - **Feedback:** Linked in the [Section 12 response record](#12-revision-history-and-references); Assignment 3 and 4 feedback was not posted by December 7.
 
 ## Contents
 
@@ -87,7 +87,7 @@ Figure 1. Proposed workflow with k = 2 of n = 3 (the normal case). Each campus k
 
 Table 3. Evidence for the problem. The pilot used honeypot data: attackers only, six days, one operator, and 88% of events from one sensor pool, so it cannot measure wrongly blocked users. See [evidence/pilot/README.md](evidence/pilot/README.md) for limits.
 
-**Six-week contribution:** One working path on 3 campus virtual machines, one node per simulated campus, plus 1 test machine that plays the attacker: a node turns a local fail2ban ban into a report to the other nodes, each node applies the ban once k of n campuses have current reports for the same address, and it lifts the ban when fewer than k current reports remain because reports expire. fail2ban is reused rather than built.
+**Six-week contribution:** One working path on 3 campus machines (Docker containers on one laptop in Assignment 5; Section 9), one node per simulated campus, plus 1 test machine that plays the attacker: a node turns a local fail2ban ban into a report to the other nodes, each node applies the ban once k of n campuses have current reports for the same address, and it lifts the ban when fewer than k current reports remain because reports expire. fail2ban is reused rather than built.
 
 - Normal case: with k = 2, an address caught at two campuses is banned at the third before it arrives there.
 - Adverse case: one campus wrongly reports a shared address (the 10:00 row of Table 2); with k = 2, no other campus bans it.
@@ -108,7 +108,7 @@ Table 3. Evidence for the problem. The pilot used honeypot data: attackers only,
 
 - Logins with stolen but valid passwords: they can succeed on the first try, so no ban is triggered.
 - Attackers that rotate to a new address for every attempt.
-- Working with or deploying on CUNY, NYSERNet or any real campus network; they are an illustrative use case, and all testing uses virtual machines and replayed public data.
+- Working with or deploying on CUNY, NYSERNet or any real campus network; they are an illustrative use case, and all testing uses virtual machines or containers on one laptop and replayed public data.
 - Private matching of addresses (for example secure multiparty computation, as in SEPIA [9]); reports name the address in the clear among members.
 - Open membership: the set of member campuses and their network addresses is fixed in advance.
 - Building a new attack detector.
@@ -117,20 +117,20 @@ Table 3. Evidence for the problem. The pilot used honeypot data: attackers only,
 
 ## 2 Requirements and system specification
 
-This section specifies the six-week working path from Section 1. A **campus** is one participant; in the prototype each campus is one virtual machine running SSH (Secure Shell, the remote login service), fail2ban and a blocklist **node**. **n** is the number of member campuses (3 in the prototype) and **k** is how many different campuses must report an address before every node bans it (k = 2 unless stated). A **report** says "campus X banned address Y at time T"; it is **current** for a fixed lifetime after T, the expiry interval (24 hours unless stated; see F5). A **ban** means the campus refuses SSH connections from that address. There are two kinds of ban. A **local ban** is a detection: fail2ban's own `sshd` jail at that campus caught the address (a jail is one fail2ban rule set: which log to watch, what counts as a failure and how to ban). A **shared ban** is enforcement: a node installed it because it holds reports from k campuses. Only local bans become reports and count toward k. A shared ban is never reported, so it can never be counted as another independent detection. In the C1 and Q1 checks, a test command at a node stands in for that campus's local ban.
+This section specifies the six-week working path from Section 1. A **campus** is one participant; in the prototype each campus is one machine (a Docker container in the Assignment 5 lab; Section 9) running SSH (Secure Shell, the remote login service), fail2ban and a blocklist **node**. **n** is the number of member campuses (3 in the prototype) and **k** is how many different campuses must report an address before every node bans it (k = 2 unless stated). A **report** says "campus X banned address Y at time T"; it is **current** for a fixed lifetime after T, the expiry interval (24 hours unless stated; see F5). A **ban** means the campus refuses SSH connections from that address. There are two kinds of ban. A **local ban** is a detection: fail2ban's own `sshd` jail at that campus caught the address (a jail is one fail2ban rule set: which log to watch, what counts as a failure and how to ban). A **shared ban** is enforcement: a node installed it because it holds reports from k campuses. Only local bans become reports and count toward k. A shared ban is never reported, so it can never be counted as another independent detection. In the C1 and Q1 checks, a test command at a node stands in for that campus's local ban.
 
 | ID | Required behavior and conditions | Acceptance check | Design and test reference |
 |---|---|---|---|
-| F1 | When fail2ban on a campus bans an address, that campus's node sends a report to every other member node | Make failed logins from a test address at Campus A until fail2ban bans it; check that the nodes at B and C each record a report from A for that address | Planned; ban hook and report sender in Table 7, steps 1–2 of the Section 4 trace; test T1 |
-| F2 | When a node holds current reports for the same address from at least k different campuses, counting its own campus's local ban as one of them, it bans that address | With k = 2, cause bans at A and then B; check that C refuses an SSH connection from the address before the address has tried C, and that A and B receive no report from C for it | Planned; `receive_report` in Section 5 (`banned` outcome, example 1); tests T1, T2, T3 |
-| F3 | An operator can list the shared bans a node has applied, with the campuses whose reports caused each one | After the F2 check, the list on C shows the address with A and B | Planned; list command in Table 7; test T1 |
-| F4 | A node ignores reports from senders that are not configured members, and records that it ignored them | Send a report from the test machine, which is not a member; check that no node counts it and that each node's log shows it was ignored | Planned; `not_member` outcome in Table 8, example 3; test T5 |
-| F5 | When fewer than k campuses hold current reports for an address, every node that applied a shared ban for it lifts that ban; a node's own fail2ban bans are not affected | With the report lifetime set to 60 seconds for the test and k = 2, cause bans at A and, 20 seconds later, at B; check that C bans the address, that C lifts the ban within 5 seconds after A's report expires (60 seconds after it was made), and that the test machine reaches C's SSH password check again, while A's and B's own local bans for the address remain | Planned; expiry timer in Table 7, example 4 in Section 5, rules D5 and D6 in Section 6; test T4 |
-| C1 | With k of 2 or more, no node bans an address because of reports from fewer than k different campuses; repeated reports from one campus count once, and only local bans are reported | Use a test command at C's node to send the same report for 198.51.100.20 three times; check that A and B do not ban it (adverse case in Section 1) | Planned; `duplicate` outcome in Table 8, example 2, rule D1 in Section 6, overlapping calls in Section 7; test T2 |
-| C2 | Losing contact with other nodes never removes a campus's own fail2ban bans or stops it from adding new ones | Stop the nodes at B and C; check that A's existing bans remain, then make failed logins from a test address at A and check that fail2ban at A bans it | Planned; hook time limit in Decision 2, step 5 of the Section 9 path; test T6 |
-| Q1 | Proposed target, not measured: at least 95 of 100 test addresses reported by k campuses are banned at every running node within 5 seconds after the k-th report is sent, with one new address every 2 seconds, its k reports sent by a test command at k campus nodes (each sending node counts its test report as its own campus's report), on the 3 campus virtual machines in one local virtual network | Record when each k-th report is sent and when each node adds the ban. Before and after the run, record each machine's clock offset (the "System time" line of `chronyc tracking`). Two machines can differ by the sum of their offsets, so an address banned within 5 seconds plus or minus the sum of the two largest recorded offsets is uncertain. Uncertain addresses are measured once more; any still uncertain count as misses, so clock error cannot make the target pass. An address never banned counts as a miss | Target only; measured in Assignment 5 (test T7) |
+| F1 | When fail2ban on a campus bans an address, that campus's node sends a report to every other member node | Make failed logins from a test address at Campus A until fail2ban bans it; check that the nodes at B and C each record a report from A for that address | Passed in T1 on December 6, 2026 (Section 10); ban hook and report sender in Table 7, steps 1–2 of the Section 4 trace |
+| F2 | When a node holds current reports for the same address from at least k different campuses, counting its own campus's local ban as one of them, it bans that address | With k = 2, cause bans at A and then B; check that C refuses an SSH connection from the address before the address has tried C, and that A and B receive no report from C for it | Passed in T1 and T3 on December 6, 2026; T2 planned; `receive_report` in Section 5 (`banned` outcome, example 1) |
+| F3 | An operator can list the shared bans a node has applied, with the campuses whose reports caused each one | After the F2 check, the list on C shows the address with A and B | Passed in T1 on December 6, 2026; list command in Table 7 |
+| F4 | A node ignores reports from senders that are not configured members, and records that it ignored them | Send a report from the test machine, which is not a member; check that no node counts it and that each node's log shows it was ignored | Planned (T5); so far checked only in the local simulation (Section 9); `not_member` outcome in Table 8, example 3 |
+| F5 | When fewer than k campuses hold current reports for an address, every node that applied a shared ban for it lifts that ban; a node's own fail2ban bans are not affected | With the report lifetime set to 60 seconds for the test and k = 2, cause bans at A and, 20 seconds later, at B; check that C bans the address, that C lifts the ban within 5 seconds after A's report expires (60 seconds after it was made), and that the test machine reaches C's SSH password check again, while A's and B's own local bans for the address remain | Planned (T4); the `expired` reply checked only in the local simulation; expiry timer in Table 7, example 4 in Section 5, rules D5 and D6 in Section 6 |
+| C1 | With k of 2 or more, no node bans an address because of reports from fewer than k different campuses; repeated reports from one campus count once, and only local bans are reported | Use a test command at C's node to send the same report for 198.51.100.20 three times; check that A and B do not ban it (adverse case in Section 1) | Planned (T2); repeated and overlapping reports checked only in the local simulation; `duplicate` outcome in Table 8, example 2, rule D1 in Section 6, overlapping calls in Section 7 |
+| C2 | Losing contact with other nodes never removes a campus's own fail2ban bans or stops it from adding new ones | Stop the nodes at B and C; check that A's existing bans remain, then make failed logins from a test address at A and check that fail2ban at A bans it | Planned (T6); lost reports and the hook's limit with a peer down checked only in the local simulation; in the benchmark the hook hit its 2-second limit 20 times with real fail2ban and B's local bans still applied (Section 10); hook time limit in Decision 2, step 5 of the Section 9 path |
+| Q1 | Proposed target, not measured: at least 95 of 100 test addresses reported by k campuses are banned at every running node within 5 seconds after the k-th report is sent, with one new address every 2 seconds, its k reports sent by a test command at k campus nodes (each sending node counts its test report as its own campus's report), on the 3 campus virtual machines in one local virtual network | Record when each k-th report is sent and when each node adds the ban. Before and after the run, record each machine's clock offset (the "System time" line of `chronyc tracking`). Two machines can differ by the sum of their offsets, so an address banned within 5 seconds plus or minus the sum of the two largest recorded offsets is uncertain. Uncertain addresses are measured once more; any still uncertain count as misses, so clock error cannot make the target pass. An address never banned counts as a miss | Target only; not measured yet (test T7 needs separate clocks; Section 10) |
 
-Table 4. Initial requirements. F = functional requirement, C = correctness rule, Q = quality target. No requirement has passed yet; every check is a planned procedure.
+Table 4. Initial requirements. F = functional requirement, C = correctness rule, Q = quality target. F1, F2 and F3 passed their checks in the container lab on December 6, 2026 (Section 10); the other checks are still planned procedures, some exercised only in the local simulation.
 
 C1 alone could be met by a node that never bans anything, so F2 is needed to show useful progress. Together they set the six-week targets for wrong and missed bans: no shared ban caused by one campus's reports (C1), and no more than 5 of 100 addresses reported by k campuses left unbanned or late (Q1). How many legitimate logins a mistaken ban blocks needs synthetic legitimate traffic and is measured in Semester II. fail2ban counts matching log lines rather than login attempts (Section 9), so the checks say "until fail2ban bans it" instead of giving a number of logins. The 5-second value in Q1 is a provisional choice: in the pilot, delaying shared bans by a whole hour changed the result by at most one percentage point (Table 3, measured at k = 1 only), so a few seconds leaves a wide margin. The target mainly checks that the prototype's sharing works promptly and reliably; it may be revised after the first measurement. The 24-hour report lifetime in F5 is also provisional and a judgment: it matches the longest window among the pilot's thresholds (10 or 30 failures per 24 hours), so a report keeps counting while an attacker moves between campuses, and a mistaken report stops counting within a day. The Semester II replay will compare other lifetimes.
 
@@ -141,7 +141,7 @@ C1 alone could be met by a node that never bans anything, so F2 is needed to sho
 | Ordinary (normal case) | k = 2, n = 3. 09:00: fail2ban at A bans 203.0.113.7. 09:20: fail2ban at B bans the same address | After B's report, C bans 203.0.113.7; C's list shows it with reports from A and B; an SSH attempt from it at C is refused |
 | Unsuccessful (adverse case) | k = 2, n = 3. C's detector is misconfigured and C reports 198.51.100.20, a shared address, three times | A and B record one report from C, which is fewer than 2, and do not ban; researchers using that address can still log in at A and B |
 | Ordinary (report expiry) | Continuing the ordinary case with a 24-hour lifetime: at 09:00 the next day, A's report expires | Each node now holds one current report (B's), fewer than 2, so A, B and C lift their shared bans for 203.0.113.7; fail2ban's own local bans are unaffected |
-| Unsuccessful (non-member) | A fourth virtual machine, not in the member list, reports 203.0.113.99 | No node counts the report; each node logs that it ignored a report from a non-member |
+| Unsuccessful (non-member) | A fourth machine (the test machine), not in the member list, reports 203.0.113.99 | No node counts the report; each node logs that it ignored a report from a non-member |
 
 All addresses come from ranges reserved for documentation, so no real host is involved.
 
@@ -149,16 +149,16 @@ All addresses come from ranges reserved for documentation, so no real host is in
 
 | Assumption | Label | How to check |
 |---|---|---|
-| fail2ban can run a custom command each time it bans an address, receiving that address | Documented [10]; Observed in the feasibility experiment (Section 9) | Checked in a container on November 17; repeat on the campus virtual machines |
-| The three campus machines and the test machine can reach each other over the local virtual network | Assumed | Connect from each machine to the others' SSH and node ports before building further |
+| fail2ban can run a custom command each time it bans an address, receiving that address | Documented [10]; Observed in the feasibility experiment (Section 9) | Checked in a container on November 17; observed again in the Assignment 5 container lab (T1) |
+| The three campus machines and the test machine can reach each other over the local virtual network | Observed in the container lab (T1), over Docker networks | Connect from each machine to the others' SSH and node ports before building further |
 | An attacker uses the same address at every campus during an attack | Assumed (the pilot made the same assumption about pseudonymized addresses) | Accepted without a direct check. Consistent with the pilot: at a 5-per-hour threshold, 4,439 of 6,316 detected attacking addresses were seen at two or more nodes [evidence/pilot](evidence/pilot/README.md). Attackers that change address on every attempt are excluded in Section 1 |
-| Each machine's clock is within 100 milliseconds of a common time source (kept by chrony, a standard clock-synchronization service) (provisional tolerance), so any two machines differ by at most 200 milliseconds, close enough to time Q1 and the F5 check and to expire reports | Assumed | Each virtual machine synchronizes its clock with chrony from the same source; record each machine's offset with `chronyc tracking` before and after every timing check, and repeat the check if any offset is over 100 milliseconds |
-| The test machine can send traffic from a range of documentation addresses (such as 203.0.113.0 to 203.0.113.255) on the virtual network | Assumed | Assign several such addresses to the test machine and confirm a campus machine's SSH log shows each as the source |
+| Each machine's clock is within 100 milliseconds of a common time source (kept by chrony, a standard clock-synchronization service) (provisional tolerance), so any two machines differ by at most 200 milliseconds, close enough to time Q1 and the F5 check and to expire reports | Assumed | Each virtual machine synchronizes its clock with chrony from the same source; record each machine's offset with `chronyc tracking` before and after every timing check, and repeat the check if any offset is over 100 milliseconds. Not exercised in Assignment 5: the containers share the laptop's clock (Section 9) |
+| The test machine can send traffic from a range of documentation addresses (such as 203.0.113.0 to 203.0.113.255) on the virtual network | Observed in the container lab: each added address appears as the source in the campus SSH logs (benchmark, Section 10) | Assign several such addresses to the test machine and confirm a campus machine's SSH log shows each as the source |
 
 **Constraints:**
 
 - Six weeks of part-time work by one student.
-- One laptop running 4 virtual machines: 3 campus machines and 1 test machine that sends the test logins and the non-member report.
+- One laptop running 4 machines: 3 campus machines and 1 test machine that sends the test logins and the non-member report. They were planned as virtual machines; Assignment 5 runs them as Docker containers (Section 9).
 - Only public or synthetic data and documentation-range test addresses; no real campus systems or user accounts.
 - fail2ban is reused as the detector; no new detector is built.
 - Reports are not signed in the six-week prototype; membership is checked against a fixed list of member addresses. Until signing is added in Semester II, a machine on the network that fakes a member's address could send false reports; F4 only shows that honest non-members are ignored.
@@ -209,8 +209,8 @@ The two k = 2 columns separate the agreement rule from where it is calculated. W
 **Context and requirement:** F1 needs each local ban to reach the node with its address. F2 and F5 need the node to add and remove shared bans that block SSH. A shared ban must not be reported again, or nodes would keep re-reporting each other's bans.  
 **Options:** (1) the node reads fail2ban's log file to notice bans and adds its own firewall rules; (2) a fail2ban action runs a small hook on each local ban, and the node applies shared bans through a second fail2ban jail that has no hook; (3) replace fail2ban's banning with the node's own detector and firewall rules.  
 **Decision and reason:** Option 2. The action hook is fail2ban's documented way to run a command on each ban [10], and `banip` and `unbanip` are fail2ban client commands [11]. The feasibility experiment (Section 9) showed that the hook receives the banned address, that a ban in the separate `shared` jail blocks SSH without calling the hook, and that a shared ban can be lifted by command, as the node will do. Option 1 depends on log formats and duplicates firewall handling; option 3 builds a new detector, which Section 1 excludes.  
-**Consequences:** Each campus runs two jails: `sshd` for local bans and `shared` for shared bans, in separate firewall chains, so ending one kind of ban does not remove the other (F5; plausible from the separate chains, not yet tested for the same address). Both jails will use an SSH-only firewall rule (port 22), so a ban never blocks reports between nodes on the node port; the experiment used fail2ban's all-ports rule, which would have. Shared bans never end on their own (ban time −1, which fail2ban treats as permanent [12]); the node lifts them when reports expire (F5). The hook also runs when a local ban ends, so the node must ignore those calls. The hook will wait at most 2 seconds for the node and always exit successfully, so a stopped node never delays fail2ban's own bans (C2); the experiment's stand-in hook only recorded its calls, so this is not yet tested. The node depends on fail2ban's client commands; these commands were tested with fail2ban 1.0.2.  
-**Status and revisit condition:** Accepted; checked in one container experiment. Revisit if the same steps fail on the campus virtual machines or if a later fail2ban version changes how actions or jails behave.
+**Consequences:** Each campus runs two jails: `sshd` for local bans and `shared` for shared bans, in separate firewall chains, so ending one kind of ban does not remove the other (F5; plausible from the separate chains, not yet tested for the same address). Both jails use an SSH-only firewall rule (port 22), so a ban never blocks reports between nodes on the node port; the experiment used fail2ban's all-ports rule, which would have. The SSH-only rule is in use in the Assignment 5 lab, where banned addresses were refused on SSH while reports kept flowing (T1). Shared bans never end on their own (ban time −1, which fail2ban treats as permanent [12]); the node lifts them when reports expire (F5). The hook also runs when a local ban ends, so the node must ignore those calls. The hook waits at most 2 seconds for the node and always exits successfully, so a stopped node never delays fail2ban's own bans (C2); with a stopped peer this is checked only in the local simulation. In the Assignment 5 benchmark the hook reached its 2-second limit every time its own local ban completed k, while fail2ban's own bans still applied, because the node's `banip` call waited for the hook to finish (Section 10). The node depends on fail2ban's client commands; these commands were tested with fail2ban 1.0.2.  
+**Status and revisit condition:** Accepted; checked in one container experiment and again in the Assignment 5 lab (T1, T3), with the 2-second wait above to correct. Revisit if the same steps fail on separate campus machines or if a later fail2ban version changes how actions or jails behave.
 
 ## 4 Architectural design
 
@@ -222,7 +222,7 @@ Figure 2. System context. The project builds the blocklist node and configures f
 
 **Main parts and messages:**
 
-![Main running parts at Campus C. Inside C's virtual machine, the SSH server writes the authentication log; fail2ban reads it and adds or removes firewall rules in two chains, f2b-sshd for local bans and f2b-shared for shared bans, and those rules refuse banned addresses. On a local ban, fail2ban gives the address to the ban hook, which sends it to the node's report receiver as a local-ban request. The node's report sender sends reports as JSON over HTTP to the nodes at Campuses A and B, and its report receiver accepts their reports after checking the member list and passes valid reports and local bans to the decision logic. The decision logic saves and reads reports in the report store, counts current reports, runs the expiry timer, and tells the ban applier to ban or lift an address in fail2ban's shared jail. An operator's list command reads the report store.](assets/architecture.png)
+![Main running parts at Campus C. Inside C's machine (a container in the lab), the SSH server writes the authentication log; fail2ban reads it and adds or removes firewall rules in two chains, f2b-sshd for local bans and f2b-shared for shared bans, and those rules refuse banned addresses. On a local ban, fail2ban gives the address to the ban hook, which sends it to the node's report receiver as a local-ban request. The node's report sender sends reports as JSON over HTTP to the nodes at Campuses A and B, and its report receiver accepts their reports after checking the member list and passes valid reports and local bans to the decision logic. The decision logic saves and reads reports in the report store, counts current reports, runs the expiry timer, and tells the ban applier to ban or lift an address in fail2ban's shared jail. An operator's list command reads the report store.](assets/architecture.png)
 
 Figure 3. Main running parts at one campus (C); A and B run the same parts. Solid arrows are calls or messages; the dashed arrow is the firewall's effect on SSH; the dotted line shows that the receiver checks senders against the member list. The expiry timer is drawn inside the decision logic but is listed as its own component in Table 7. Editable source: [assets/architecture.dot](assets/architecture.dot).
 
@@ -248,18 +248,20 @@ After a restart, the node makes fail2ban's shared bans match its report store (S
 
 | Machine | Runs | Note |
 |---|---|---|
-| Campus A, B and C virtual machines | SSH server, fail2ban with two jails, ban hook, blocklist node, report store, member list | One per simulated campus; n = 3 |
-| Test machine (fourth virtual machine) | SSH client for failed and legitimate logins; a script that sends test reports | Not a member; plays the attacker and the non-member sender |
-| One laptop | All four virtual machines on one local virtual network | Shared dependency: if the laptop or the virtual network fails, every campus fails together, which separate real campuses would not |
+| Campus A, B and C containers (`campus-a`, `campus-b`, `campus-c`) | SSH server, fail2ban with two jails, ban hook, blocklist node, report store, member list | One per simulated campus; n = 3. Node network 192.0.2.11–13, attack network 203.0.113.11–13 |
+| Test container (`tester`) | SSH client for failed logins, with one added address per simulated attacker | Not a member; plays the attacker. In T3 the test commands run inside A and B instead |
+| One laptop | All four containers, built from one image ([lab/Dockerfile](lab/Dockerfile)), on two Docker networks | Shared dependency: if the laptop or Docker fails, every campus fails together, which separate real campuses would not. The containers also share one clock |
+
+Assignment 3 and 4 planned four virtual machines; Assignment 5 uses containers because this laptop has no hypervisor installed and the same lab runs unchanged in CI (Section 9). The virtual-machine choice is deferred, not reversed: T4 and T7 need separate clocks (Section 12).
 
 **What I build reuse or simulate:**
 
 | Part | Build, reuse or simulate | Note |
 |---|---|---|
 | Blocklist node: receiver, decision logic, expiry timer, sender, ban applier, list command | Build | Python 3, standard library only |
-| Ban hook and fail2ban configuration (two jails, one action file) | Build (configuration) | Configuration tested in the feasibility experiment (Section 9) with the all-ports rule (the SSH-only rule is untested); the hook only as a stand-in that records its calls |
-| fail2ban, SSH server, firewall | Reuse | fail2ban 1.0.2 and OpenSSH on Debian 12 in the experiment |
-| Campuses and their network | Simulate | Virtual machines on one laptop |
+| Ban hook and fail2ban configuration (two jails, one action file) | Build (configuration) | Built and used in T1, T3 and the benchmark with the SSH-only rule ([node/hook.py](node/hook.py), [lab/config](lab/config/jail.local)) |
+| fail2ban, SSH server, firewall | Reuse | fail2ban 1.0.2, OpenSSH and iptables on Debian 12, in the experiment and the Assignment 5 lab |
+| Campuses and their network | Simulate | Docker containers and networks on one laptop (Assignment 5) |
 | Attackers and legitimate users | Simulate | Test machine with documentation-range addresses |
 | Signed reports, withdrawal, recovery after network splits | Deferred | Semester II |
 
@@ -302,12 +304,12 @@ Table 7. Components of one node. A, B and C run identical nodes.
 | `already_banned` | 200 | Counted, but the address already has a shared ban here (for example a third campus reports it) | Report saved; ban unchanged | None |
 | `duplicate` | 200 | This campus already has a current report for the address | Ban time updated if the new one is later; count unchanged (C1) | None; repeating a report is safe |
 | `expired` | 200 | The ban time is older than the report lifetime | None; logged | None; do not repeat |
-| `not_member` | 403 | The sender's address is not in the member list or does not match the named campus | None; logged (F4) | Operator checks the member list |
+| `not_member` | 403 | The sender's address is not in the member list or does not match the named campus, or the named campus is not a member | None; logged (F4) | Operator checks the member list |
 | `invalid` | 400 | Missing field, malformed address or time, an Internet Protocol version 6 (IPv6) address, a message over 1 KB (kilobyte), a ban time more than 60 seconds in the future, or an address that belongs to a member node | None; logged | Fix the sender; do not repeat unchanged |
 | `unavailable` | 503 | Report saved, but fail2ban did not apply the ban | Report saved; the next expiry-timer pass retries the ban | None |
 | `not_saved` | 500 | The node could not save the report (store unreadable or disk full) | The report is not saved | Repeat as after no response |
 | `over_limit` | 429 | The sending campus already has 10,000 current reports at this node (provisional cap) | None; logged | Operator checks that campus |
-| No response | none | The sender cannot tell whether the report was saved | Unknown to the sender | Wait up to 2 seconds for a reply, then 2 seconds more, and repeat the same report, up to 3 times (provisional; about 16 seconds in all); duplicates count once. If the receiver stays unreachable longer, the report is lost; recovery after network splits is Semester II work |
+| No response | none | The sender cannot tell whether the report was saved | Unknown to the sender | Wait up to 2 seconds for a reply, then 2 seconds more, and repeat the same report, up to 3 times (provisional; about 14 seconds in all in the usual case, or about 6 seconds when the receiver refuses the connection at once); duplicates count once. If the receiver stays unreachable longer, the report is lost; recovery after network splits is Semester II work |
 
 Table 8. Outcomes of `receive_report`. `POST /local-ban` returns the same outcomes; a request to it from any address other than 127.0.0.1 returns `not_member` and is logged.
 
@@ -334,7 +336,14 @@ Table 8. Outcomes of `receive_report`. `POST /local-ban` returns the same outcom
 - The report store is an SQLite database, and each decision is one transaction committed before the reply (Section 6). After a restart, the node makes fail2ban's shared jail match the database (Section 7, `START`).
 - The event log holds one JSON object per line (Section 6). Table 8 gains `not_saved` and `over_limit`.
 
-**Still open:** the clock difference to allow between real campuses (the prototype assumes 100 milliseconds per machine, Section 2), and the retry values and the 10,000-report cap, which stay provisional until measured in Assignment 5.
+**Still open:** the clock difference to allow between real campuses (the prototype assumes 100 milliseconds per machine, Section 2), and the retry values and the 10,000-report cap, which stay provisional: Assignment 5 did not measure them (T6 and T7 are planned).
+
+**Checked against the code (Assignment 5):** [node/blocklist_node.py](node/blocklist_node.py) follows this contract, with these details settled while building:
+
+- A well-formed report that names a campus not in the member list returns `not_member`, like a sender that does not match its campus (added to Table 8).
+- Every reply carries `current_reports` and `k` when the count is known, as in T3: `{"outcome": "unavailable", "current_reports": 2, "k": 2}`.
+- The retry budget in Table 8 was corrected from about 16 seconds to about 14 seconds: 4 attempts, each normally ending within 2 seconds, with 2 seconds between attempts. The 2-second wait applies to connecting and to each read separately, so a slow receiver can stretch an attempt.
+- The hook's reply wait matters more than planned: when a local ban completes k, the node calls `fail2ban-client` while fail2ban is still running the hook, and both wait until the hook's 2-second limit (Sections 7 and 10).
 
 **Signed reports (outline; built in Semester II):** each campus would sign all three report fields (`campus`, `address` and `banned_at`) with its own private key, so no one without that key can forge a report or extend its expiry interval, and every node would check the signature against that campus's public key in the member list. A report whose signature fails would be treated like `not_member`. Until then, membership rests on network addresses only (Section 2, Constraints).
 
@@ -349,7 +358,7 @@ Each node keeps its own data. Nothing in this section is shared between nodes ex
 | Report | `address` (text, IPv4 in dotted form); `campus` (text, a member campus name); `banned_at` (text, UTC time of the local ban); `received_at` (text, UTC time on this node's clock when the report was saved); `source` (`own` or `peer`) | (`address`, `campus`): one campus's current detection of one address | `report` table in the node's SQLite database |
 | Shared ban | `address` (text, IPv4); `state` (`applied`, `ban_pending` or `lift_pending`); `changed_at` (text, UTC) | `address`: this node's own enforcement decision for one address | `shared_ban` table in the same database |
 | Member list and settings | `own_campus`; `k`; `expiry_seconds`; `port`; `members` (campus name → network address) | Campus name | One JSON file per node, written by the operator |
-| Event | `time`; `event` (`report`, `local_ban`, `send`, `ban`, `lift`, `missing`, `start`); `sender`; `campus`; `address`; `outcome` (a Table 8 outcome, or `lost` for a send with no saved reply after 4 attempts) | None; an append-only line | Event log, one JSON object per line |
+| Event | `time`; `event` (`report`, `local_ban`, `send`, `ban`, `lift`, `missing`, `start`, `tick_error`); `sender`; `campus`; `address`; `outcome` (a Table 8 outcome, `lost` for a send with no saved reply after 4 attempts, or empty for `ban`, `lift`, `missing`, `start` and `tick_error`); and, where they apply, `current_reports`, `to` and `attempt` (sends), `k` and `expiry_seconds` (start), and `error` | None; an append-only line | Event log, one JSON object per line |
 
 Table 9. Records kept by one node. Times are UTC text in one fixed format (`YYYY-MM-DDTHH:MM:SS.sssZ`), so comparing the text compares the times. A report's `banned_at` may arrive in any ISO 8601 UTC form, such as `2026-11-20T09:00:00Z` in Section 5; the receiver converts it to this format before saving, and rejects anything else as `invalid`.
 
@@ -383,7 +392,7 @@ CREATE TABLE shared_ban (
 |---|---|---|
 | 203.0.113.7 | applied | 2026-11-20T09:20:00.300Z |
 
-Member list and settings at C (192.0.2.0/24, the addresses 192.0.2.0 to 192.0.2.255, is a documentation range standing in for the virtual network):
+Member list and settings at C (192.0.2.0/24, the addresses 192.0.2.0 to 192.0.2.255, is a documentation range; in the Assignment 5 lab it is the Docker network that carries node traffic):
 
 ```json
 {"own_campus": "C", "k": 2, "expiry_seconds": 86400, "port": 8470,
@@ -393,8 +402,10 @@ Member list and settings at C (192.0.2.0/24, the addresses 192.0.2.0 to 192.0.2.
 One event line, written when B's report caused the ban:
 
 ```json
-{"time": "2026-11-20T09:20:00.310Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned"}
+{"time": "2026-11-20T09:20:00.310Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "current_reports": 2}
 ```
+
+Observed rows and event lines from the same case, run in containers, are in [evidence/tests/T1](evidence/tests/T1/README.md) (`list-C.txt`, `events-C.jsonl`).
 
 **Relationships:** one address has zero to n report rows, at most one per campus, and zero or one shared-ban row. Every report's `campus` names a campus in the member list. A shared-ban row normally exists only because of report rows: it is created when an address reaches k current reports and removed after the ban is lifted. The exceptions are `lift_pending` rows whose `unbanip` has not yet succeeded, including rows made at start-up for a ban fail2ban holds without reports (Section 7). Reports with `source` = `own` are this campus's local bans; they are the only rows the report sender sends to other members.
 
@@ -408,7 +419,7 @@ One event line, written when B's report caused the ban:
 | D4: no report or shared ban for a member node's address | Checked before saving; such reports return `invalid` | Section 5, Errors |
 | D5: a report is current while `banned_at` is less than `expiry_seconds` old; `banned_at` is at most 60 seconds ahead of this node's clock | Checked on arrival; the expiry timer deletes rows that are no longer current | F5 |
 | D6: a shared ban is `applied` or `ban_pending` only while at least k campuses have current reports for its address, to within one expiry-timer pass (1 second) | Kept by the decision logic and the expiry timer under one lock (Section 7) | F2, F5, C1 |
-| D7: each change to the two tables is one transaction, committed before the node replies or changes fail2ban | `with connection:` in `sqlite3` commits the block or rolls it back [14] | F2, C1 |
+| D7: each change to the two tables is one transaction, committed before the node replies or changes fail2ban | The node opens the connection in autocommit mode [14]. `RECORD` and `START` wrap their changes in `BEGIN IMMEDIATE` … `COMMIT`, or `ROLLBACK` on any error; planned as a `with connection:` block, changed while building so the transaction starts before the first read. Each change made by `EXPIRY_TICK`, and the final `applied` update in `RECORD`, is a single statement committed on its own; every one leaves a state that the next timer pass can finish | F2, C1 |
 
 **Ownership and persistence:**
 
@@ -526,11 +537,18 @@ SEND(r) to member m                                    # report sender, one thre
         if a reply arrives and it is not 500 not_saved:
             log send with its outcome; stop
         wait 2 s                                       # about 4 s between attempts
-    log send with outcome lost                         # about 16 s after the first attempt;
+    log send with outcome lost                         # usually about 14 s after the first attempt;
                                                        # recovery after splits is Semester II
 ```
 
-`RECORD` calls `fail2ban-client` while holding the lock, so a ban and a lift for the same address can never interleave; the cost is that the lock is held for the duration of that call, at most about 5 seconds for one `RECORD` because `F2B` stops waiting then. An expiry-timer pass makes at most 11 fail2ban calls (one listing and up to 10 changes), so if fail2ban hangs, a pass can hold the lock for about a minute and reports wait; T3 shows how long the gap is in practice. The expiry timer also compares the database with fail2ban every second, so a ban that fail2ban loses (for example when fail2ban restarts) is applied again within about a second of fail2ban answering. `banip` and `unbanip` are fail2ban client commands, and `get <JAIL> banned` returns a jail's banned addresses [11].
+`RECORD` calls `fail2ban-client` while holding the lock, so a ban and a lift for the same address can never interleave; the cost is that the lock is held for the duration of that call, at most about 5 seconds for one `RECORD` because `F2B` stops waiting then. An expiry-timer pass makes at most 11 fail2ban calls (one listing and up to 10 changes), so if fail2ban hangs, a pass can hold the lock for about a minute and reports wait. T3 measured recovery after fail2ban restarts: C logged the ban 0.11 seconds after fail2ban answered (the test's poll saw it in the jail at 0.29 seconds); a hung fail2ban was not tested. The expiry timer also compares the database with fail2ban every second, so a ban that fail2ban loses (for example when fail2ban restarts) is applied again within about a second of fail2ban answering. `banip` and `unbanip` are fail2ban client commands, and `get <JAIL> banned` returns a jail's banned addresses [11].
+
+**Checked against the code (Assignment 5):** the pseudocode above matches [node/blocklist_node.py](node/blocklist_node.py), with these differences found while building:
+
+- `EXPIRY_TICK` runs on a fixed one-second schedule: the first version slept one second after each pass, so passes drifted later, and the local simulation's lost-ban check caught it.
+- `RECORD` and `START` use an explicit `BEGIN IMMEDIATE` … `COMMIT`; each `EXPIRY_TICK` change and `RECORD`'s final `applied` update is one statement committed on its own (rule D7). A database error in the timer is logged as `tick_error`, and the next pass tries again.
+- `RECORD` logs the `ban` event when `banip` succeeds, then the report's outcome, so C's log shows `ban` just before `banned` (T1).
+- The ban hook and `LOCAL_BAN` wait on each other. When a campus's own local ban brings the count to k, `RECORD` calls `banip` while fail2ban is still running that campus's hook, and the hook is waiting for `RECORD`'s reply. `banip` returned only when the hook gave up at 2 seconds, and `SEND` starts after `RECORD` returns. Measured on all 20 benchmark addresses: 2.05–2.17 seconds from the hook's request to B's `local_ban` event, compared with 0.02–0.17 seconds at A, whose count stayed at 1. B's node also logged one `BrokenPipeError` per address (20 in all, none at A or C) when it tried to reply to a hook that had already given up. Because `RECORD` holds `LOCK` during `banip`, B's node handles no other report, local ban or timer pass during those 2 seconds. The cause is inferred from these timings and errors, and the fix is planned (Section 10).
 
 **Normal sequence:** the ordinary case of Section 2, at C (k = 2).
 
@@ -555,7 +573,7 @@ sequenceDiagram
     C-->>B: 200 banned
 ```
 
-Figure 4. Normal sequence at C. A's report is saved and answered `counted`; B's report brings the count to 2, the decision is saved as `ban_pending` before fail2ban is called, and the reply `banned` comes only after fail2ban confirms the ban. The diagram shows the intended order; tests T1 and T2 (Section 10) check it.
+Figure 4. Normal sequence at C. A's report is saved and answered `counted`; B's report brings the count to 2, the decision is saved as `ban_pending` before fail2ban is called, and the reply `banned` comes only after fail2ban confirms the ban. T1 observed this order at C on December 6, 2026: `ban` at 01:44:44.731 UTC, then `banned` at 01:44:44.770 (Section 10); T2 is still planned.
 
 **Interrupted sequence: lost reply.** C saves B's report and applies the ban, but its reply never reaches B.
 
@@ -591,7 +609,7 @@ Walking through the values: before B's report, C holds one row (203.0.113.7, A).
 
 The lock makes each `RECORD` call see every earlier saved row, so exactly one of the two calls reaches k and bans. A campus repeating its own report concurrently is limited by the primary key (D1): the second insert finds the first row and returns `duplicate`, so repeats never raise the count (C1). The expiry timer runs under the same lock, so it cannot lift a ban between a report's save and its `banip`.
 
-**Cost:** each `RECORD` reads at most n rows for one address through the primary key and counts one campus's current reports through the `report_by_campus` index; the expiry timer scans all rows and starts one `fail2ban-client get shared banned` process once a second. Rows are bounded by current reports (at most 10,000 per campus), so a scan stays small. If each decision with a `fail2ban-client` call held the lock for an assumed 0.1 seconds, a node could make about 10 ban decisions per second, well above Q1's one new address every 2 seconds. This is an estimate, not a measurement; Assignment 5 measures it.
+**Cost:** each `RECORD` reads at most n rows for one address through the primary key and counts one campus's current reports through the `report_by_campus` index; the expiry timer scans all rows and starts one `fail2ban-client get shared banned` process once a second. Rows are bounded by current reports (at most 10,000 per campus), so a scan stays small. Assignment 4 assumed 0.1 seconds of lock time per ban decision (about 10 per second). Assignment 5 observed about 0.17 seconds for a ban at C (T1: B's report saved at 01:44:44.560, `ban` logged at 01:44:44.731), which suggests about 6 ban decisions per second. While the hook wait applies, `RECORD` holds the lock for about 2.1 seconds, which allows only about 0.5 per second, so T7's one new address every 2 seconds would leave almost no slack until it is fixed. These figures come from single events, not a load test; the benchmark sends one address at a time.
 
 ## 8 Failures and security
 
@@ -600,14 +618,14 @@ The lock makes each `RECORD` call see every earlier saved row, so exactly one of
 | # | Scenario | What may remain saved | What the caller observes | Recovery or response | Test |
 |---|---|---|---|---|---|
 | S1 | A peer node is unreachable when a report is sent (B's node is stopped while A reports) | A's own report at A; nothing at B | A's report sender gets no reply after 4 attempts and logs `lost` | None in the prototype: B never receives that report, though it can still reach k from other campuses' reports and from its own local bans. A's own fail2ban bans continue (C2). Recovery after a network split is Semester II | T6 (C2) |
-| S2 | A node stops after saving a decision but before banning or replying (C stops right after committing `ban_pending`) | B's report and the shared-ban row `ban_pending` in C's database; no ban in fail2ban | B gets no reply and repeats; while C is down the repeats fail and the report is logged `lost` at B | When C restarts, `START` finds 2 current reports and no ban in fail2ban, and applies it. A repeat after the restart returns `duplicate` | T3 variant, Assignment 5 |
-| S3 | fail2ban at C is not running when B's report brings the count to k (selected for demonstration) | Both reports and the shared-ban row `ban_pending` | B gets `503 unavailable` and does not need to repeat | The expiry timer retries `banip` every second; once fail2ban runs again, the ban is applied and the row becomes `applied`. Bans that were already `applied` before fail2ban stopped are found missing and applied again the same way. Until then C does not refuse the address, and the event log shows the gap | T3 |
+| S2 | A node stops after saving a decision but before banning or replying (C stops right after committing `ban_pending`) | B's report and the shared-ban row `ban_pending` in C's database; no ban in fail2ban | B gets no reply and repeats; while C is down the repeats fail and the report is logged `lost` at B | When C restarts, `START` finds 2 current reports and no ban in fail2ban, and applies it. A repeat after the restart returns `duplicate` | Planned (Assignment 6); `START` reconciliation checked only in the local simulation |
+| S3 | fail2ban at C is not running when B's report brings the count to k (selected for demonstration) | Both reports and the shared-ban row `ban_pending` | B gets `503 unavailable` and does not need to repeat | The expiry timer retries `banip` every second; once fail2ban runs again, the ban is applied and the row becomes `applied`. Bans that were already `applied` before fail2ban stopped are found missing and applied again the same way. Until then C does not refuse the address, and the event log shows the gap | T3, passed December 6, 2026 |
 | S4 | A sender's clock is wrong (more than 60 seconds ahead), or a report arrives after its expiry interval | Nothing new | `400 invalid` or `200 expired` | The operator fixes the sender's clock (chrony); within the 200-millisecond tolerance of Section 2, expiry happens at most that much early or late | T4 (expired) |
-| S5 | C's database cannot be written (disk full or damaged file) | Nothing new: the transaction is rolled back | `500 not_saved`; a peer node repeats as after no reply. The ban hook does not repeat, so a local ban that gets `not_saved` is not reported, although fail2ban's own ban stands (C2) | The operator frees space or moves the damaged file aside; C then starts empty and lifts its shared bans (Section 6) | Assignment 5 if time allows |
+| S5 | C's database cannot be written (disk full or damaged file) | Nothing new: the transaction is rolled back | `500 not_saved`; a peer node repeats as after no reply. The ban hook does not repeat, so a local ban that gets `not_saved` is not reported, although fail2ban's own ban stands (C2) | The operator frees space or moves the damaged file aside; C then starts empty and lifts its shared bans (Section 6) | Not tested |
 
 Table 10. Adverse scenarios. Excluded: the laptop or the whole virtual network failing (every campus fails together; Section 4), permanent loss of all copies of the data, and recovery after network splits (Semester II).
 
-**Selected demonstration (Assignment 5): S3, fail2ban unavailable.** On C, stop fail2ban (`systemctl stop fail2ban`). From A's and B's nodes, send reports for 203.0.113.60. Expected: A's report returns `counted`, B's returns `unavailable` (503); C's list command shows the address with A and B and the state `ban_pending`; an SSH attempt from the test machine to C is not refused. Start fail2ban again. Expected: within 2 seconds of fail2ban answering commands, `fail2ban-client get shared banned` on C includes 203.0.113.60, the state is `applied`, and the next SSH attempt is refused. The event log is the evidence. This scenario was chosen because it exercises the `ban_pending` state and the expiry timer's retry, the parts of the recovery design that a normal run never reaches, and it can be repeated exactly.
+**Selected demonstration (Assignment 5): S3, fail2ban unavailable.** On C, stop fail2ban (`fail2ban-client stop`; planned as `systemctl stop fail2ban`, but the lab containers have no service manager, and both leave fail2ban unable to answer commands). From A's and B's nodes, send reports for 203.0.113.60. Expected: A's report returns `counted`, B's returns `unavailable` (503); C's list command shows the address with A and B and the state `ban_pending`; an SSH attempt from the test machine to C is not refused. Start fail2ban again. Expected: within 2 seconds of fail2ban answering commands, `fail2ban-client get shared banned` on C includes 203.0.113.60, the state is `applied`, and the next SSH attempt is refused. The event log is the evidence. This scenario was chosen because it exercises the `ban_pending` state and the expiry timer's retry, the parts of the recovery design that a normal run never reaches, and it can be repeated exactly. Observed on December 6, 2026: every expected result; C logged the ban 0.11 seconds after fail2ban answered, and the test saw it in the shared jail at 0.29 seconds ([evidence/tests/T3](evidence/tests/T3/README.md); Section 10).
 
 **Misuse cases:** the assets are the ability to make every campus refuse an address (a shared ban) and each campus's own fail2ban protection.
 
@@ -621,18 +639,60 @@ Table 11. Misuse cases and design responses. Protections marked "not tested" are
 
 ## 9 Implementation and feasibility
 
-**Minimal path:** the normal case of Section 2: failed logins at A and B lead to a shared ban at C, and expiry later lifts it. Build order, keeping a working command at each step:
+**Working path (Assignment 5):** the normal case of Section 2 now runs end to end. Failed logins from 203.0.113.7 at A and then at B are banned by each campus's own fail2ban. Each ban hook passes the address to its node (`POST /local-ban`), and the nodes send reports to the other members. At C the count reaches 2 of 2: C saves `ban_pending`, runs `fail2ban-client set shared banip 203.0.113.7`, saves `applied`, and refuses the address's first SSH connection. This is test T1 (Section 10), which also runs in CI. Run instructions are in [README.md](README.md).
 
-| Step | What is built | Depends on | Working check |
+**Change from the plan: containers instead of virtual machines.** Sections 2–4 planned four virtual machines with chrony, so that Q1 and F5 could be timed with each machine's own clock. Assignment 5 runs four Docker containers instead, built from one image ([lab/Dockerfile](lab/Dockerfile)):
+
+- **Why:** this laptop has no hypervisor installed, and the same container lab runs unchanged on GitHub's CI runner.
+- **Networks:** two Docker networks. 192.0.2.0/24 carries node traffic, at the member-list addresses of Section 6. 203.0.113.0/24 carries SSH, and the test container adds one address there for each simulated attacker.
+- **Cost:** containers share the laptop's clock, so every clock offset is zero. Timings carry no clock uncertainty, but nothing tests clock differences.
+
+This defers the virtual-machine decision rather than reversing it: T4 and T7 need separate clocks (Section 12).
+
+**Build path and status:**
+
+| Step | What is built | Working check | Status on December 6, 2026 |
 |---|---|---|---|
-| 1 | One campus virtual machine: the ban hook, `LOCAL_BAN` and `RECORD` without counting, the SQLite database (Section 6) and the event log | fail2ban configuration from the feasibility experiment, switched to the SSH-only rule | A local ban appears as an `own` report row and a `local_ban` event |
-| 2 | Two campus virtual machines: `SEND` and `RECEIVE_REPORT` with the member check | Step 1; the member list file; the machines reach each other's node port | B saves A's report and replies `counted` |
-| 3 | Three campus virtual machines: counting, the lock, the ban applier and the `shared` jail | Step 2 | T1 and T2 (F2, C1) |
-| 4 | `EXPIRY_TICK` and `START` | Step 3 | T4 (F5) with a 60-second lifetime; T3 (S3) |
-| 5 | The list command (F3), the non-member check from the test machine (F4) and local bans with the other nodes stopped (C2) | Steps 2–3 | T1's list check, T5, T6 |
-| 6 | One automated check of the normal case, the baseline run and the Q1 timing measurement | Steps 1–5; chrony on every machine | T7 and the baseline (Section 10), Assignment 5 |
+| 1 | The ban hook, `LOCAL_BAN` and `RECORD` without counting, the SQLite database (Section 6) and the event log | A local ban appears as an `own` report row and a `local_ban` event | Done: A's `local_ban` event with outcome `counted` (T1) |
+| 2 | `SEND` and `RECEIVE_REPORT` with the member check | B saves A's report and replies `counted` | Done (T1) |
+| 3 | Counting, the lock, the ban applier and the `shared` jail with the SSH-only rule | T1 and T2 (F2, C1) | T1 passed; T2 only in the local simulation |
+| 4 | `EXPIRY_TICK` and `START` | T4 (F5) with a 60-second lifetime; T3 (S3) | T3 passed. T4 not run in containers; the `expired` reply, lost-ban recovery and `START` only in the local simulation |
+| 5 | The list command (F3), the non-member check (F4) and local bans with the other nodes stopped (C2) | T1's list check, T5, T6 | List command passed in T1; T5 and T6 only in the local simulation |
+| 6 | One automated check of the normal case, the baseline run and the Q1 timing measurement | CI; the baseline and benchmark; T7 | CI and the benchmark against the baseline done; T7 (Q1) not run, because it needs separate clocks |
 
-Steps 1–3 are the smallest path that shows sharing; steps 4–6 add expiry, recovery and measurement. If time runs short, step 6's Q1 run is the part to shorten (fewer addresses), not the T3 demonstration.
+**Current implementation:**
+
+| Status | What |
+|---|---|
+| Built and run in containers | **Node:** [node/blocklist_node.py](node/blocklist_node.py), with the receiver, decision logic, expiry timer, `START`, sender, ban applier, report store and event log, in Python 3 standard library only.<br>**Around the node:** the ban hook [node/hook.py](node/hook.py), the list command [node/blocklist_list.py](node/blocklist_list.py), the fail2ban configuration with the SSH-only rule ([lab/config](lab/config/jail.local)), and the container lab and test scripts ([lab/](lab/)).<br>T1, T3 and the benchmark ran on this code at revision `f776fb3`. |
+| Built (test tools) | [node/send_report.py](node/send_report.py), which sends one report as a member (T3); [lab/sim/run_sim.py](lab/sim/run_sim.py), the local simulation below; [evidence/bench/analyze_stall.py](evidence/bench/analyze_stall.py) |
+| Reused | fail2ban 1.0.2, OpenSSH, iptables and rsyslog on Debian 12; Docker [16]; GitHub Actions [17] |
+| Simulated | Campuses, their network and the attacker: containers on one laptop. In the local simulation, fail2ban itself: a stand-in `fail2ban-client` that keeps the shared jail's list in a file, with no SSH or firewall |
+| Incomplete | T2, T4, T5, T6 and T7 in containers; separate clocks; the 2-second wait between the hook and fail2ban (Section 10) |
+| Blocked | Nothing at present |
+| Deferred | Signed reports, withdrawal, recovery after network splits, and the replay with synthetic legitimate logins (Semester II) |
+
+**Local simulation (simulated, not a substitute for the container tests):** [lab/sim/run_sim.py](lab/sim/run_sim.py) starts the three real nodes on 127.0.0.11–13 with the stand-in `fail2ban-client` and runs 26 checks in under a minute (about 11 seconds on the CI runner) without root:
+
+- the T1 logic;
+- repeated reports and 20 overlapping pairs (C1, T2);
+- every refusal outcome (F4, D2, D4, D5, IPv6, messages over 1 KB);
+- `expired`;
+- S3;
+- 22 lost bans applied again within the 10-per-pass limit;
+- the hook returning within 2 seconds with a peer down (C2);
+- `lost` after 4 attempts (S1);
+- `START`.
+
+It checks the node's decisions, not SSH, the firewall or real fail2ban. It runs first in CI.
+
+**What building changed:**
+
+- **The expiry timer now runs on a fixed one-second schedule.** The first version drifted later with each pass, and the local simulation's lost-ban check caught it (Section 7).
+- **Each report leaves from the node's member-list address.** The sender binds that address as its source, so the receiver's member check sees the address the list names.
+- **S3 stops fail2ban with `fail2ban-client stop`.** The containers have no service manager, so `systemctl` is not available (Section 8).
+- **Two test-tool defects were fixed.** A log counter in the lab scripts printed "0" twice when nothing matched, which failed one debug check before commit 1. The simulation's stand-in fail2ban could be read in the middle of a write, which failed CI run 1 (Section 10).
+- **The 2-second wait between the hook and fail2ban was found in the benchmark data.** It is not fixed yet (Section 10).
 
 **Feasibility experiment:**
 
@@ -643,62 +703,160 @@ Steps 1–3 are the smallest path that shows sharing; steps 4–6 add expiry, re
 - Design consequence: Decision 2 is accepted. The node ignores `unban` calls, because reports end by expiring (F5). The F1 and C2 checks now say "until fail2ban bans it" (Section 2).
 - Limits: one run of each step, in containers rather than virtual machines, with fail2ban's all-ports firewall rule rather than the SSH-only rule planned in Decision 2, with one attacker and a user name that does not exist; timing was not measured.
 
-**Current implementation:**
+**Run instructions and CI:**
 
-| Status | What |
-|---|---|
-| Implemented and tested | fail2ban configuration (two jails and the hook action), in containers only and with the all-ports rule (the planned SSH-only rule is untested); the hook is a stand-in that records its calls |
-| Reused | fail2ban 1.0.2, OpenSSH server and iptables (the Linux firewall) on Debian 12 |
-| Simulated | Campuses and the attacker as containers in the experiment |
-| Planned | The blocklist node (Sections 4–7), built on the minimal path above for Assignment 5; tests T1–T7 (Section 10) |
-| Blocked | Nothing at present |
-| Deferred | Signed reports, withdrawal, recovery after network splits, and the replay with synthetic legitimate logins (Semester II) |
+- [README.md](README.md) lists the requirements, the quick simulation (`python3 lab/sim/run_sim.py`), the container runs (`sudo lab/run_t1.sh`, `run_t3.sh`, `run_bench.sh`, `run_all.sh`), the machine addresses, where the evidence goes, a manual run on one campus, and how to stop and reset. The older experiment still runs with [evidence/feasibility/run.sh](evidence/feasibility/run.sh).
+- **CI:** [.github/workflows/blocklist-hirwa.yml](../.github/workflows/blocklist-hirwa.yml) runs on GitHub Actions for each push to this branch that changes this folder or the workflow file, and can also be started by hand. It runs the local simulation, then T1 in containers, with a 15-minute limit, and uploads the T1 evidence. Recorded runs, with logs in [evidence/ci](evidence/ci/README.md):
 
-**Run instructions and CI:** The experiment runs with [evidence/feasibility/run.sh](evidence/feasibility/run.sh); its README lists what it needs. Run instructions for the node and a recorded continuous integration (CI) check come with the working path in Assignment 5.
+| CI run | Commit | Result | What it shows |
+|---|---|---|---|
+| [47718302506](https://github.com/HirwaDivin1/CSC-SP1-Group-6/actions/runs/47718302506), December 6, 2026 | `64e3727` (node, lab and CI) | **Failure**; the run finished 16 seconds after it was created (the job log spans about 9 seconds) | The simulation passed 21 checks, then crashed reading the stand-in fail2ban's file in the middle of a write. This was a test-tool race, not a node defect. T1 was skipped |
+| [47730720954](https://github.com/HirwaDivin1/CSC-SP1-Group-6/actions/runs/47730720954), December 6, 2026 | `f776fb3` (the race fixed: write a new file, then rename it) | **Success**; the run finished 75 seconds after it was created (the job log spans about 68 seconds) | Simulation 26 of 26; T1 11 of 11 checks on Ubuntu 24.04 with Docker 28.0.4 |
 
 ## 10 Testing and verification
 
-Every test below is **planned**: none has run, and each expected result was written before any run. Common setup unless stated: the three campus virtual machines and the test machine on one virtual network, k = 2, n = 3, empty databases, chrony running on every machine, and the code revision and settings recorded with each run. Evidence for each run goes in `evidence/tests/` with the event logs, the `fail2ban-client get shared banned` output and the commands used.
+**Status on December 6, 2026:** T1 and T3 ran in the container lab and passed. The other tests are still planned in containers; parts of them pass only in the local simulation (Section 9). Every expected result below was written before any run (Assignment 4) and has not been changed since.
 
-| Test | Requirement | Setup and input | Expected result | Observed through |
-|---|---|---|---|---|
-| T1 Normal path | F1, F2, F3 | From the test machine at 203.0.113.7, make failed logins at A until fail2ban bans it, then at B until fail2ban bans it | B and C log A's report as `counted`; after B's ban, C logs `banned`, C's shared jail lists 203.0.113.7, and an SSH attempt from 203.0.113.7 to C is refused before it has tried C; C's list shows the address with A and B; A and B receive no report from C for it | Event logs; `get shared banned`; SSH client output |
-| T2 Correctness rule | C1 (and F2 under overlap) | (a) A test command at C sends the same report for 198.51.100.20 three times; then a test account logs in over SSH from 198.51.100.20 at A and at B. (b) Test commands at A and B send reports for a fresh address (203.0.113.80 + run number) to C at the same instant; 20 runs | (a) A and B each reply `counted`, then `duplicate` twice; each holds one row (198.51.100.20, C); no shared ban at A or B; both legitimate logins succeed. (b) In every run, C replies `counted` to one and `banned` to the other, holds two rows and one `applied` row, and logs exactly one `ban` event; never two `counted` | Event logs; database rows; `get shared banned` |
-| T3 Adverse scenario S3 | F2, recovery from S3 | The selected demonstration in Section 8: fail2ban stopped at C, reports for 203.0.113.60 from A and B, then fail2ban started | B's reply `unavailable`; state `ban_pending` and SSH not refused while fail2ban is down; within 2 seconds of fail2ban answering commands, state `applied` and SSH refused | Event log times; list command; SSH client output |
-| T4 Expiry | F5 | Lifetime set to 60 seconds; failed logins from 203.0.113.70 at A until fail2ban bans it, then, 20 seconds after A's ban, at B until fail2ban bans it; then a test command at A sends C a report with a `banned_at` 61 seconds old | C bans the address after B's report and lifts it within 5 seconds after A's report expires; the test machine reaches C's password check again; A's and B's own local bans remain; the old report returns `expired` | Event log times; `get shared banned`; `fail2ban-client status sshd` at A and B |
-| T5 Non-member | F4 | The test machine sends a report naming campus A for 203.0.113.99 | Every node replies `not_member` (403), saves nothing and logs it | Event logs; database rows |
-| T6 Other nodes down | C2 | (a) Stop the nodes at B and C; make failed logins from 203.0.113.90 at A. (b) Also stop A's own node; make failed logins from 203.0.113.91 at A | (a) fail2ban at A bans the address within its usual threshold; A's existing bans remain; A's sender logs `lost` for B and C after 4 attempts each. (b) fail2ban at A still bans 203.0.113.91, and the hook exits within 2 seconds | fail2ban log at A; A's event log; the hook's exit time |
-| T7 Timing | Q1 | 100 addresses, one new address every 2 seconds; for each, test commands at A and B send the 2 reports | At least 95 of 100 addresses banned at every running node within 5 seconds of the second report being sent, using the uncertainty rule of Section 2 | The test command's own send times; each node's `ban` event times; `chronyc tracking` before and after |
+**Common setup for the container runs** (times in the logs and below are UTC; the runs took place on the evening of December 6 in New York):
 
-Table 12. Planned tests. Each test is linked to the requirement it checks; Table 4 lists the tests for each requirement.
+- the three campus containers and the test container of Section 4, on one laptop (Linux 7.2.15, Docker 29.9.2);
+- Debian 12, fail2ban 1.0.2 and Python 3.11.2 in every container;
+- k = 2, n = 3, a report lifetime of 86,400 seconds and empty databases;
+- one shared clock.
 
-**Baseline and measurement:**
+Each run prints the code revision and the number of uncommitted files in `node/` and `lab/` first, and saves each campus's event log, list output, fail2ban state and SSH log in its folder under `evidence/`. The planned runs on virtual machines with chrony (Section 2) are replaced by this setup except for T4 and T7.
 
-- **Baseline:** local bans only, with every node stopped, on the same machines and attack sequence. The k-of-n run uses the same sequence with the nodes running.
-- **Workload:** 20 attacker addresses from 203.0.113.0/24 (203.0.113.0 to 203.0.113.255). Each address makes failed logins at A until banned, then at B until banned, then at C until refused or banned, with 10 seconds between campuses.
-- **Measure:** failed login attempts that reach C's SSH server per address, counted from C's authentication log (unit: attempts per address), and, for the k-of-n run, the time from B's `local_ban` event to C's `ban` event (unit: seconds), corrected with the recorded chrony offsets.
-- **Expected:** in the baseline, each address reaches C's password check until fail2ban bans it there, which took 3 failed logins in the feasibility experiment; with k-of-n, 0 attempts per address reach the password check, because C refuses the address before it arrives. These are expectations, not results.
-- **Limits:** one laptop, test addresses only and no legitimate users, so the run says nothing about false bans of real users (Semester II). Both runs use the same machines, so the comparison isolates sharing; it does not measure how a real campus network would behave.
+| Test | Requirement | Setup and input | Expected result | Observed through | Status |
+|---|---|---|---|---|---|
+| T1 Normal path | F1, F2, F3 | From the test machine at 203.0.113.7, make failed logins at A until fail2ban bans it, then at B until fail2ban bans it | B and C log A's report as `counted`; after B's ban, C logs `banned`, C's shared jail lists 203.0.113.7, and an SSH attempt from 203.0.113.7 to C is refused before it has tried C; C's list shows the address with A and B; A and B receive no report from C for it | Event logs; `get shared banned`; SSH client output | **Passed**, 11 of 11 checks ([evidence](evidence/tests/T1/README.md)); also passed in CI |
+| T2 Correctness rule | C1 (and F2 under overlap) | (a) A test command at C sends the same report for 198.51.100.20 three times; then a test account logs in over SSH from 198.51.100.20 at A and at B. (b) Test commands at A and B send reports for a fresh address (203.0.113.80 + run number) to C at the same instant; 20 runs | (a) A and B each reply `counted`, then `duplicate` twice; each holds one row (198.51.100.20, C); no shared ban at A or B; both legitimate logins succeed. (b) In every run, C replies `counted` to one and `banned` to the other, holds two rows and one `applied` row, and logs exactly one `ban` event; never two `counted` | Event logs; database rows; `get shared banned` | Planned in containers; the `duplicate` replies and 20 overlapping runs pass in the local simulation |
+| T3 Adverse scenario S3 | F2, recovery from S3 | The selected demonstration in Section 8: fail2ban stopped at C, reports for 203.0.113.60 from A and B, then fail2ban started | B's reply `unavailable`; state `ban_pending` and SSH not refused while fail2ban is down; within 2 seconds of fail2ban answering commands, state `applied` and SSH refused | Event log times; list command; SSH client output | **Passed**, 8 of 8 checks ([evidence](evidence/tests/T3/README.md)) |
+| T4 Expiry | F5 | Lifetime set to 60 seconds; failed logins from 203.0.113.70 at A until fail2ban bans it, then, 20 seconds after A's ban, at B until fail2ban bans it; then a test command at A sends C a report with a `banned_at` 61 seconds old | C bans the address after B's report and lifts it within 5 seconds after A's report expires; the test machine reaches C's password check again; A's and B's own local bans remain; the old report returns `expired` | Event log times; `get shared banned`; `fail2ban-client status sshd` at A and B | Planned; the `expired` reply passes in the local simulation |
+| T5 Non-member | F4 | The test machine sends a report naming campus A for 203.0.113.99 | Every node replies `not_member` (403), saves nothing and logs it | Event logs; database rows | Planned; passes in the local simulation |
+| T6 Other nodes down | C2 | (a) Stop the nodes at B and C; make failed logins from 203.0.113.90 at A. (b) Also stop A's own node; make failed logins from 203.0.113.91 at A | (a) fail2ban at A bans the address within its usual threshold; A's existing bans remain; A's sender logs `lost` for B and C after 4 attempts each. (b) fail2ban at A still bans 203.0.113.91, and the hook exits within 2 seconds | fail2ban log at A; A's event log; the hook's exit time | Planned; `lost` after 4 attempts and the hook's return with a peer down (0.04 seconds) pass in the local simulation |
+| T7 Timing | Q1 | 100 addresses, one new address every 2 seconds; for each, test commands at A and B send the 2 reports | At least 95 of 100 addresses banned at every running node within 5 seconds of the second report being sent, using the uncertainty rule of Section 2 | The test command's own send times; each node's `ban` event times; `chronyc tracking` before and after | Planned; needs separate clocks |
+
+Table 12. Tests, with their status on December 6, 2026. Each test is linked to the requirement it checks; Table 4 lists the tests for each requirement.
+
+### Normal test: T1 (observed)
+
+- **Run:** December 6, 2026 (New York time; 01:43:58–01:44:47 UTC on December 7), by `sudo lab/run_t1.sh`. Code revision `f776fb3`, with no uncommitted changes.
+- **Expected:** the T1 row of Table 12.
+- **Observed:**
+  - A's fail2ban banned 203.0.113.7 after 3 attempts reached A's password check.
+  - B and C answered A's report `counted` within 22 milliseconds.
+  - B's fail2ban banned the address after 3 more attempts.
+  - C logged `ban` at 01:44:44.731 and replied `banned` with 2 of 2.
+  - The next SSH attempt to C got `Connection refused`, and C's SSH log has no line for 203.0.113.7.
+  - C's list shows `203.0.113.7  applied  A,B`.
+  - A and B received no report from C.
+- **Raw evidence:** [evidence/tests/T1](evidence/tests/T1/README.md), with each campus's `events-*.jsonl`, `list-*.txt`, `fail2ban-*.txt`, `auth-*.log` and the transcript. CI ran the same script on the same revision and passed ([run 47730720954](https://github.com/HirwaDivin1/CSC-SP1-Group-6/actions/runs/47730720954)).
+
+### Selected adverse test: T3, fail2ban unavailable at C (observed)
+
+- **Run:** December 6, 2026 (New York time; 01:44:48–01:45:06 UTC on December 7), by `sudo lab/run_t3.sh`. Code revision `f776fb3`, with no uncommitted changes.
+- **Setup:** fail2ban stopped at C with `fail2ban-client stop`; test commands inside A and B send C a report for 203.0.113.60.
+- **Expected:** the T3 row of Table 12.
+- **Caller-visible results:**
+  - A received `200 {"outcome": "counted", "current_reports": 1, "k": 2}`.
+  - B received `503 {"outcome": "unavailable", "current_reports": 2, "k": 2}`.
+  - While fail2ban was down, an SSH attempt from 203.0.113.60 reached C's password check.
+  - After fail2ban started, the next attempt got `Connection refused`.
+- **Saved state at C:**
+  - While fail2ban was down: both report rows, and the shared ban `ban_pending`.
+  - After restart: fail2ban answered at 01:45:02.902; C logged `ban` at 01:45:03.010, 0.11 seconds later, and the test's poll (every 0.05 seconds) saw the address in the shared jail at 0.29 seconds (the limit was 2 seconds). The state became `applied`.
+  - No report arrived after B's, so the expiry timer's retry applied the ban.
+- **Raw evidence:** [evidence/tests/T3](evidence/tests/T3/README.md).
+
+### Benchmark against the baseline (observed)
+
+- **Method:** the same attack sequence twice, each on a fresh lab, by `sudo lab/run_bench.sh` on December 6, 2026 (revision `f776fb3`).
+  - **Workload:** 20 attacker addresses, one at a time. Each makes failed SSH logins at A until A's fail2ban bans it, waits 10 seconds, does the same at B, waits 10 seconds, then tries C until C refuses or bans it.
+  - **Baseline:** local bans only, with every node stopped.
+  - **k-of-n:** the same sequence with the nodes running (k = 2).
+  - **Units:** attempts per address that reach C's password check, counted from C's SSH log; and seconds between event-log times, all on one clock.
+- **Raw evidence:** [evidence/bench](evidence/bench/README.md), with `results.csv`, `summary.txt`, the transcript, each mode's logs and `stall.txt`.
+
+| Measure | Baseline: local bans only (20 addresses) | k-of-n, k = 2 (20 addresses) |
+|---|---|---|
+| Attempts reaching A's and B's password checks per address | 3 and 3, every time | 3 and 3, every time |
+| **Attempts reaching C's password check per address** | **3 every time (60 in all)** | **0 every time (0 in all)** |
+| How C stopped the address | Its own local ban, 20 of 20 | Shared ban, 20 of 20 |
+| From B's `local_ban` event to C's `ban` event | n/a | Median 0.137 s (0.131–0.312) |
+| From B's hook request to C's `ban` event | n/a | Median 2.213 s (2.189–2.386) |
+| Addresses without a measured time (unsuccessful) | — | 0 |
+
+Table 13. Benchmark results (observed). The expectations written in Assignment 4, before any run, were 3 attempts per address in the baseline and 0 with k-of-n; both were observed.
+
+**What it establishes:** for this workload, sharing stopped every address at C before it reached C's password check, saving 3 attempts per address compared with local bans only. C's shared ban was in place about 2.2 seconds after B's node received B's local ban, well before the attacker reached C 10 seconds later.
+
+**What it does not establish:**
+
+- **The Q1 target:** 5 seconds for 100 addresses arriving every 2 seconds, with reports from test commands (T7). Q1 remains a target, not a measurement.
+- **Fast attackers:** one who moves to the next campus within about 2 seconds would reach C before the ban.
+- **False bans:** there are no legitimate users in this workload.
+- **Real networks or separate clocks:** everything ran on one laptop, with one clock and no network delay.
+
+**Finding: a 2-second wait at the campus whose own ban completes k.**
+
+- **Measured on all 20 addresses:** B's node logged its `local_ban` 2.05–2.17 seconds after the hook's request arrived. At A, whose count stayed at 1 and so needed no fail2ban call, the gap was 0.02–0.17 seconds. At C, which received B's report and banned while no hook was running, `banip` took about 0.17 seconds (T1).
+- **Effect:** B's own shared ban and its reports to A and C start about 2 seconds late. That is why the two timing rows differ: 0.137 seconds is only the spread from B to C after B's decision. Because `RECORD` holds the node's single lock while it waits, B's node also handles no other report, local ban or expiry pass for those 2 seconds; at T7's rate of one new address every 2 seconds this would queue decisions.
+- **What is not affected:** fail2ban's local bans (B refused the attacker after 3 attempts, as in the baseline) and the result at C.
+- **Likely cause:** fail2ban does not finish the node's `banip` while its `sshd` jail is still running the hook, and the hook is waiting for the node's reply until its 2-second limit. B's node logged one `BrokenPipeError` per address (20 of 20; none at A or C), the error it gets when it replies to a hook that has already closed the connection, which fits this explanation. It is still an inference, not yet confirmed in fail2ban's code.
+
+**Failures, limits and correction plan:**
+
+| Problem | Effect | Correction or recovery | Check that it worked |
+|---|---|---|---|
+| The hook and fail2ban wait on each other (above) | About 2 seconds of delay at the campus whose own ban completes k | Confirm the cause in fail2ban 1.0.2's action code. Then make the hook send its request and exit without waiting for the reply (it already ignores the reply), or have `LOCAL_BAN` reply and start `SEND` before calling `banip` | Rerun the benchmark: B's hook request to B's `local_ban` well under 2 seconds for all 20 addresses, and attempts at C still 0 |
+| CI run 1 failed: a race in the simulation's stand-in fail2ban | Test tool only | Fixed in `f776fb3` (write a new file, then rename it); CI run 2 passed | Later CI runs keep passing |
+| T2, T4, T5, T6 and T7 not run in containers | C1, F4, F5, C2 and Q1 rest on the local simulation or on no test | Assignment 6 order: T5 and T2 (small scripts on the existing lab), T4 with a 60-second lifetime, T6, then T7 | Each test's expected result in Table 12 |
+| One shared clock | Clock differences are never tested (T4 timing, T7) | Give each container its own clock offset (for example with a time-shifting library such as libfaketime), or run T7 on virtual machines as first planned | T7's uncertainty rule (Section 2) applied to recorded offsets |
+| One run of each test | Rare failures could be missed, as CI run 1 showed for the simulation | Run T1 in CI on every push; repeat T3 and the benchmark after the fix above | Repeated runs agree |
 
 ## 11 Operation maintenance and future work
 
-*Draft; run instructions come in Assignment 5 and the full section in Assignment 6.*
+*Draft; the full section comes in Assignment 6.*
 
-**Startup and diagnosis:**
+**Startup** (one campus machine, as [lab/campus-start.sh](lab/campus-start.sh) does in the lab):
 
-- Start order on each campus machine: chrony, then fail2ban with the `sshd` and `shared` jails, then the node (`START` reconciles the database with fail2ban before accepting reports).
-- To diagnose, read the event log (every report and its outcome, every ban and lift, and every send, including lost ones), run the list command, compare it with `fail2ban-client get shared banned`, and check `chronyc tracking`.
-- Recovery: restarting the node is always safe, because `START` makes fail2ban match the database. A damaged database is moved aside and the node restarts empty (Section 6).
+1. Copy the same member list and settings file (Section 6) to every campus, changing only `own_campus`.
+2. Start logging and the SSH server (`rsyslogd`, `/usr/sbin/sshd`), so fail2ban has an authentication log to read.
+3. Start fail2ban with the `sshd` and `shared` jails ([lab/config](lab/config/jail.local)): `fail2ban-client start`. Check with `fail2ban-client ping`, which answers `Server replied: pong`.
+4. Start the node: `python3 node/blocklist_node.py --config members.json --db blocklist.db --log events.jsonl`. It waits until fail2ban answers, makes the `shared` jail match the database (`START`), writes a `start` event with k and the lifetime, and then listens on port 8470.
+5. Check: the last line of `events.jsonl` is the `start` event, and `python3 node/blocklist_list.py --db blocklist.db` prints the shared bans (none on a new node).
+
+In the lab, `sudo lab/run_t1.sh` does all of this for three campuses. `sudo KEEP_LAB=1 lab/run_t1.sh` leaves the lab running for manual use (README). On separate machines with their own clocks, chrony starts first (Section 2); this is planned, not tested.
+
+**Diagnosis:** read the event log, with one JSON line per event:
+
+- every report and its outcome;
+- every `ban`, `lift` and `missing`;
+- every `send`, including `lost`;
+- `tick_error` for a database error in the timer.
+
+Then compare `python3 node/blocklist_list.py --db blocklist.db --reports` with `fail2ban-client get shared banned`, and check `fail2ban-client status sshd` for local bans. `ban_pending` in the list means fail2ban has not confirmed the ban yet.
+
+**Recovery:**
+
+| Problem | What the operator sees | Recovery | Tested |
+|---|---|---|---|
+| fail2ban stopped or restarted | `unavailable` replies; `ban_pending` in the list; SSH from the address not refused | Start fail2ban (`fail2ban-client start`). Within about a second, the expiry timer applies pending bans and reapplies bans fail2ban lost (`missing` events) | T3 in containers (ban logged 0.11 s after fail2ban answered); lost bans in the local simulation |
+| Node stopped or crashed | Peers log `send` with `lost` after 4 attempts; local bans continue | Start the node again; `START` makes fail2ban match the database. Reports sent while it was down are lost (recovery after splits is Semester II) | `START` and `lost` in the local simulation only |
+| Database damaged or disk full | `not_saved` (500) replies; `tick_error` events | Free space, or move `blocklist.db` aside and restart; the node starts empty and lifts every shared ban it finds (Section 6) | Not tested |
+| Member list changed | Reports from a removed campus still in the database | Copy the new file to every campus and restart each node; `START` deletes reports from campuses no longer listed | Not tested |
+| Lab left running, or a clean start wanted | Containers `campus-a`, `campus-b`, `campus-c`, `tester` still present | `sudo docker rm -f campus-a campus-b campus-c tester` and `sudo docker network rm bl-node bl-attack`; every test script also does this before and after it runs | Used after every run |
 
 **Main risks:**
 
 | Risk | Effect | Response |
 |---|---|---|
-| Reports are unsigned | A machine faking two members' addresses could cause a shared ban (M1) | Isolated virtual network in the prototype; signed reports in Semester II |
-| fail2ban's client commands or hook behavior change in a later version | Bans not applied or lifted, or shared bans reported again | Pin fail2ban 1.0.2 in the prototype; T1 and T3 detect a change |
-| One lock per node, held during `fail2ban-client` calls | Decisions queue under heavy load | Estimated capacity about 10 decisions per second (Section 7); measured in Assignment 5 |
-| Clocks drift beyond the tolerance | Reports expire early or late, or are rejected as `invalid` | chrony on every machine and offsets recorded with each timing run |
-| Member lists edited by hand on every node | Nodes disagree about who is a member | One file copied to all three machines, with a check that the copies match, before each run |
+| Reports are unsigned | A machine faking two members' addresses could cause a shared ban (M1) | Isolated Docker networks in the lab; signed reports in Semester II |
+| The hook and fail2ban wait on each other | About 2 seconds of delay at the campus whose own ban completes k (Section 10) | Fix planned for Assignment 6; the benchmark detects it |
+| fail2ban's client commands or hook behavior change in a later version | Bans not applied or lifted, or shared bans reported again | The lab image installs Debian 12's fail2ban package (1.0.2); T1 in CI and T3 detect a change |
+| One lock per node, held during `fail2ban-client` calls | Decisions queue under heavy load | About 6 ban decisions per second from one observed ban at C, about 0.5 per second while the hook wait applies (Section 7); not load-tested. Fix the hook wait first |
+| Clocks drift beyond the tolerance | Reports expire early or late, or are rejected as `invalid` | Not exercised in the lab (one clock); separate clocks for T4 and T7 (Section 10) |
+| Member lists edited by hand on every node | Nodes disagree about who is a member | The lab writes all three files from one template ([lab/lib.sh](lab/lib.sh)); separate machines need the same check |
 | All machines on one laptop | One failure stops every campus (Section 4) | Accepted for the prototype; not a claim about real campuses |
 
 **Likely future change: signed reports.** Adding signatures adds a `signature` field to the report message and the report record, a public key per campus to the member list, and a signature check in `RECEIVE_REPORT` before the campus is trusted. A failed check returns `not_member`. A new test would send a correctly formed report with a wrong signature from a member's address and expect it to be refused; T5 stays as it is.
@@ -718,23 +876,24 @@ Table 12. Planned tests. Each test is linked to the requirement it checks; Table
 | November 20, 2026 | Section 3: added a "Hub requiring k = 2" column and rows for failure of the deciding party and for setup of a new campus to Table 6, with a note that the two k = 2 columns separate the rule from where it is calculated; pointed the hub row of Table 5 to it; reworded the choice and revised Decision 1's context; marked the hook's 2-second limit in Decision 2 as not yet tested. Section 2: defined local and shared bans and stated that only local bans are reported (also in C1, the F2 check, the Section 4 trace, the ban hook in Table 7 and the `receive_report` input); set a provisional clock tolerance (each machine within 100 milliseconds of a common source, recorded with `chronyc tracking`); made Q1 treat results near the 5-second limit as uncertain, measured again or counted as misses; added local bans to the F5 check; stated the six-week targets for wrong and missed bans; pointed the Table 4 references to the design. Section 1: added F3 to the supporting checks. Sections 4 and 5: the report receiver serves the hook's `POST /local-ban` (Figure 3 redrawn); stated that a report is lost if its receiver stays unreachable after the retries; noted the 100-millisecond assumption among open items; named the report lifetime as the expiry interval and gave the signing outline its own paragraph, stating which fields are signed | Assignment 2 feedback (November 19) asked how a shared ban differs from an independent detection, for a clock tolerance in Q1, and for a hub with the same k = 2 rule; the Assignment 1 feedback asked for a false-ban or convergence target |
 | November 21, 2026 | Section 12: added the response to feedback table and the list of unresolved items; updated the commit deadline in the header | The Assignment 3 rubric on Brightspace asks for a response record for earlier feedback and an explanation of unresolved items; the deadline moved to November 22 |
 | November 29, 2026 | Wrote Section 6 (records in SQLite with fields, example values, relationships, rules D1–D7, ownership, persistence and retention), Section 7 (pseudocode for `RECEIVE_REPORT`, `LOCAL_BAN`, `RECORD`, `EXPIRY_TICK`, `START` and `SEND`; normal and lost-reply sequences as Figures 4 and 5; overlapping calls and cost), Section 8 (adverse scenarios S1–S5, misuse cases M1–M3, S3 selected for demonstration), Section 10 (tests T1–T7, baseline and measurement method) and a Section 11 draft (startup, diagnosis, risks, signed reports as the likely change). Section 5: resolved the open items, added `not_saved` and `over_limit` to Table 8 and pointed the report store to Section 6. Section 4: saved state and restart behavior. Section 9: the build path now has dependencies and checks. Section 2: Table 4 links each requirement to its tests. Section 12: updated the response record, unresolved items and open questions (virtual machines chosen over containers) and gave the response record the template's columns with sources and dates; marked the old ransomware proposal file as retired; added references [13]–[15] | Assignment 4; the Section 5 open items from Assignment 3 |
+| December 7, 2026 | Built the working path and recorded evidence. Section 9: the working path, a build table with status, a built, reused, simulated, incomplete, blocked and deferred table, the local simulation, what building changed, run instructions ([README.md](README.md)) and two recorded CI runs (one failure, one success). Section 10: a status column in Table 12, T1 and T3 observed with evidence, the benchmark against the baseline (Table 13), the 2-second wait between the hook and fail2ban, and a correction plan. Section 11: startup, diagnosis and recovery steps taken from the commands that worked, and updated risks. Sections 4–8 reconciled with the code: containers instead of virtual machines (Section 4 tables and Figure 3 label), the `not_member` case for an unknown campus, the retry budget corrected from about 16 to about 14 seconds, event fields, explicit transactions (D7), the fixed-schedule timer, `fail2ban-client stop` for S3, and observed results noted in Sections 7 and 8. Sections 1–3: test status in Table 4, assumptions observed in the lab, and Decision 2's SSH-only rule and hook limit. Section 12: this row, the response record's status, the container open question, unresolved items, the assistance statement and references [16] and [17]; the response table is now Table 14 | Assignment 5; this laptop has no hypervisor, so the planned virtual machines were replaced by containers, which also run in CI |
 
-**Response to feedback:** Assignment 3 feedback had not been posted by November 29, so this record covers the Assignment 1 and 2 feedback. There was no peer review on November 16 or November 23 (the instructor waived it both weeks).
+**Response to feedback:** Assignment 3 and 4 feedback had not been posted when Brightspace was checked on December 7, so this record covers the Assignment 1 and 2 feedback. There was no peer review on November 16 or November 23 (the instructor waived it both weeks).
 
 | Feedback source and date | Feedback or issue | Response and revised section | Status and remaining action |
 |---|---|---|---|
-| Instructor, Assignment 1 grade, November 16, 2026 | Give a specific false-ban or convergence target | Six-week targets: no shared ban caused by one campus's reports (C1), and no more than 5 of 100 addresses reported by k campuses left unbanned or late (Q1). Section 2, after Table 4 | Addressed; false bans of legitimate users still unmeasured (below) |
+| Instructor, Assignment 1 grade, November 16, 2026 | Give a specific false-ban or convergence target | Six-week targets: no shared ban caused by one campus's reports (C1), and no more than 5 of 100 addresses reported by k campuses left unbanned or late (Q1). Section 2, after Table 4 | Addressed; false bans of legitimate users still unmeasured (below). The C1 check has run so far only in the local simulation (T2 planned) |
 | Instructor, Assignment 1 grade, November 16, 2026 | Define a distinct, current report | A report counts for one expiry interval after its ban time; each campus counts once per address. Section 2 definitions, F5 and C1; Section 5 (`duplicate`, `expired`); rule D1 in Section 6 | Addressed |
 | Instructor, Assignment 1 grade, November 16, 2026 | What happens when agreement disappears | Expiry added back to the six-week build: when fewer than k current reports remain, every node lifts the shared ban. Section 1; F5 in Section 2; `EXPIRY_TICK` in Section 7 | Addressed for expiry; withdrawal deferred to Semester II |
 | Instructor, Assignment 1 grade, November 16, 2026 | How stale or malicious reports affect the decision | Old reports return `expired`; non-members `not_member`; future times and member addresses `invalid`. Section 5, Table 8; Section 8, S4, M1 and M2 | Partial: a member faking another member's address stays possible until signing (Semester II) |
 | Instructor, Assignment 1 grade, November 16, 2026 | How reports are signed, how long they stay valid, how many sites must agree | k = 2 of n = 3; a provisional 24-hour expiry interval; a signing outline. Sections 2 and 5 | Partial: signing outlined, built in Semester II |
 | Instructor, Assignment 1 grade, November 16, 2026 | Add synthetic legitimate logins from 198.51.100.20 and measure false bans | Added to the Semester II replay, kept separate from the attack-only results. Section 1, Semester II scope; open questions below | Deferred to Semester II: the prototype has no legitimate traffic to measure. T2(a) checks one legitimate login from 198.51.100.20; the Semester II replay measures false bans and time to restore access |
 | Instructor, Assignment 2 grade, November 19, 2026 | Say how a local detection differs from a shared ban; suggested an origin-type field | Defined local ban (detection) and shared ban (enforcement); only local bans are reported or count toward k; the `shared` jail has no hook. Section 2 definitions and C1; Section 4 trace; Section 5 (Origin); rule D3 | Addressed by an alternative: the origin field was not adopted, because only one kind of report exists and the receiver checks that the named campus matches the sender |
-| Instructor, Assignment 2 grade, November 19, 2026 | Define the clock error allowed in the Q1 timing check | Each machine within 100 milliseconds of a common source (chrony), offsets recorded with `chronyc tracking`; results within the sum of the two largest offsets of 5 seconds are measured again or counted as misses. Section 2, Q1 and Assumptions; T7 | Addressed for the prototype; the tolerance between real campuses is open |
+| Instructor, Assignment 2 grade, November 19, 2026 | Define the clock error allowed in the Q1 timing check | Each machine within 100 milliseconds of a common source (chrony), offsets recorded with `chronyc tracking`; results within the sum of the two largest offsets of 5 seconds are measured again or counted as misses. Section 2, Q1 and Assumptions; T7 | Addressed for the design; not exercised in Assignment 5, because the container lab shares one clock (Section 9). T7 needs separate clocks; the tolerance between real campuses is open |
 | Instructor, Assignment 2 grade, November 19, 2026 | Compare a hub that also requires k = 2 | Added a "Hub requiring k = 2" column and rows for failure of the deciding party and setup of a new campus. Section 3, Table 6 and Decision 1 | Addressed |
 | Instructor, Assignment 2 grade, November 19, 2026 | Call reconnection future work | Recovery after network splits is listed as Semester II; a report whose receiver stays unreachable after the retries is lost. Section 1, Semester II scope; Section 5, Table 8; S1 in Section 8 | Addressed |
 
-Table 13. Response to feedback.
+Table 14. Response to feedback.
 
 **Unresolved items:**
 
@@ -742,23 +901,25 @@ Table 13. Response to feedback.
 - Reports are not signed in the six-week prototype, so a member that fakes other members' network addresses could reach k alone (Section 2, Constraints). Signing is built in Semester II.
 - Withdrawal of a mistaken report and recovery after network splits are Semester II work; until then a mistaken report counts until it expires.
 - The allowed clock difference between real campuses is still open; the prototype assumes 100 milliseconds per machine (Section 2).
-- The 24-hour expiry interval, the hook's 2-second limit and the retry values are provisional; T4, T6 and T7 (Section 10) test them in Assignment 5. The 10,000-report cap is provisional and has no planned test yet.
+- The 24-hour expiry interval and the retry values are provisional and still untested in containers (T4, T6, T7; Section 10). The 10,000-report cap is provisional and has no planned test yet.
+- The hook's 2-second limit is reached every time a campus's own local ban completes k, which delays that campus's shared ban and its reports by about 2 seconds (Section 10). The fix is planned for Assignment 6.
+- Separate clocks are not exercised: the Assignment 5 lab runs containers that share one clock (Section 9).
 
 | Open question | Why it matters | Next action |
 |---|---|---|
 | Does k-of-n agreement keep enough of the benefit of sharing? | In the pilot, k = 2 kept roughly a third to a half of the k = 1 benefit on all nodes, and about a tenth to a fifth on the 5 nodes outside the main pool | Compared in Section 3 (Table 6); repeat the replay with expiry and withdrawal in Semester II |
 | Would a hub that also requires k campuses give the same safety with less effort? | If so, the difference from my approach is only who does the counting and who must be trusted | Answered for the prototype in Section 3, Decision 1: k-of-n removes the single trusted operator; revisit if campuses would accept one |
 | Is 24 hours a sensible report lifetime? | Too short and attackers that move slowly are forgotten; too long and a mistaken report keeps counting | Provisional (Section 2); compare lifetimes in the Semester II replay |
-| Should the prototype run in containers instead of virtual machines? | The feasibility experiment used containers, which are lighter and easier to run in an automated check | Decided for the prototype: virtual machines, because containers share the host's clock and the Q1 and F5 checks need each machine's own clock offset (Section 2); containers stay possible for quick automated checks |
+| Should the prototype run in containers instead of virtual machines? | The feasibility experiment used containers, which are lighter and easier to run in an automated check | Assignment 4 chose virtual machines, because containers share the host's clock and the Q1 and F5 checks need each machine's own clock offset (Section 2). Assignment 5 uses containers, because this laptop has no hypervisor installed and the same lab runs in CI (Section 9). This defers the virtual-machine choice rather than reversing it: T4 and T7 need separate clocks, either through a per-container time offset or through virtual machines |
 | Is honeypot data a fair stand-in for campus SSH traffic? | The pilot has only attackers, so it cannot show how many legitimate users a wrong ban affects | Not resolved yet; add synthetic legitimate logins from the shared address in Table 2 to the Semester II replay and report them separately from the attack-only results |
 
 **Assistance and reuse:**
 
-I used an AI assistant (Claude) to help find and check sources, to write the pilot analysis scripts in [evidence/pilot](evidence/pilot/README.md), to draft the tables, Figures 1–5, Sections 2–11 and the text of this section, and to write the feasibility experiment files in [evidence/feasibility](evidence/feasibility/README.md), which I ran myself; I reviewed and edited all of it. Choosing Python, running the experiment for real, adding expiry to the six-week build, choosing SQLite for the report store and choosing the fail2ban-unavailable scenario for the demonstration were my decisions. The project choice, scope and open questions are my own and were approved by the instructor. The pilot reuses the CyberLab honeynet dataset under the Creative Commons Attribution 4.0 (CC BY 4.0) license [4]. The prototype will reuse fail2ban [8] as the local detector.
+I used an AI assistant (Claude) to help find and check sources, to write the pilot analysis scripts in [evidence/pilot](evidence/pilot/README.md), to draft the tables, Figures 1–5, Sections 2–11 and the text of this section, and to write the feasibility experiment files in [evidence/feasibility](evidence/feasibility/README.md), which I ran myself; I reviewed and edited all of it. Choosing Python, running the experiment for real, adding expiry to the six-week build, choosing SQLite for the report store and choosing the fail2ban-unavailable scenario for the demonstration were my decisions. For Assignment 5, the assistant also wrote the node, the ban hook, the list and test commands, the container lab and test scripts, the local simulation, the CI workflow and the evidence READMEs, all at my direction. I ran T1, T3 and the benchmark myself on my laptop. Running Assignment 5 in containers, keeping the failed CI run on record, and adding a fix commit were my decisions. The project choice, scope and open questions are my own and were approved by the instructor. The pilot reuses the CyberLab honeynet dataset under the Creative Commons Attribution 4.0 (CC BY 4.0) license [4]. The prototype reuses fail2ban [8] as the local detector, and Docker [16] and GitHub Actions [17] to run the lab and the CI check.
 
 ### References
 
-All sources accessed November 4–29, 2026. Pilot data: CyberLab dataset version 1.0, daily files February 10–15, 2020.
+All sources accessed November 4 to December 6, 2026. Pilot data: CyberLab dataset version 1.0, daily files February 10–15, 2020.
 
 1. National Science Foundation, "CICI: TCR: Cyber Threat Triage and Investigation for Scientific Institutions via Adaptive Deployable Provenance Analysis and Agentic AI-Based Threat Intelligence," award 2613277, Arizona State University, 2026. Supports: scientific institutions face advanced cyber attacks with limited cybersecurity expertise and resources. <https://www.nsf.gov/awardsearch/show-award?AWD_ID=2613277>
 2. EGI CSIRT, "Attacks on multiple HPC sites," 2020. Supports: attackers hopped between HPC sites using compromised SSH credentials. <https://csirt.egi.eu/attacks-on-multiple-hpc-sites/>
@@ -773,8 +934,10 @@ All sources accessed November 4–29, 2026. Pilot data: CyberLab dataset version
 11. fail2ban 1.0.2, `fail2ban/protocol.py` (list of client commands), accessed November 17, 2026. Supports: `fail2ban-client set <JAIL> banip <IP>` and `unbanip` ban and unban an address in a jail by hand, which is how a node applies and lifts shared bans; `get <JAIL> banned` returns a jail's banned addresses, which the node compares with its store after a restart. <https://github.com/fail2ban/fail2ban/blob/1.0.2/fail2ban/protocol.py>
 12. fail2ban 1.0.2, `fail2ban/server/ticket.py`, accessed November 17, 2026. Supports: a ban time of −1 is treated as permanent, so bans in the shared jail end only when the node lifts them. <https://github.com/fail2ban/fail2ban/blob/1.0.2/fail2ban/server/ticket.py>
 13. SQLite, "Atomic Commit In SQLite," accessed November 29, 2026. Supports: the changes in one transaction are saved all together or not at all, so a node's decision is never half saved. <https://www.sqlite.org/atomiccommit.html>
-14. Python Software Foundation, "sqlite3: DB-API 2.0 interface for SQLite databases," accessed November 29, 2026. Supports: SQLite is part of Python's standard library, and the connection used in a `with` block commits the block or rolls it back. <https://docs.python.org/3/library/sqlite3.html>
+14. Python Software Foundation, "sqlite3: DB-API 2.0 interface for SQLite databases," accessed November 29, 2026. Supports: SQLite is part of Python's standard library; a connection opened with `isolation_level=None` is in autocommit mode, so the program starts and ends each transaction itself (`BEGIN` … `COMMIT` or `ROLLBACK`). <https://docs.python.org/3/library/sqlite3.html>
 15. SQLite, "CREATE TABLE," accessed November 29, 2026. Supports: each row of a table with a primary key must have a unique primary key value, which enforces one report per campus per address. <https://www.sqlite.org/lang_createtable.html>
+16. Docker, "Running containers" (`docker run` reference), accessed December 6, 2026. Supports: a container needs added capabilities for network-related operations, such as `NET_ADMIN` (`--cap-add=NET_ADMIN`). The lab grants `NET_ADMIN` and `NET_RAW` so fail2ban can change firewall rules inside each campus container; that firewall rules need them is my inference from the page, confirmed by the lab working. <https://docs.docker.com/engine/containers/run/>
+17. GitHub, "Workflow syntax for GitHub Actions," accessed December 6, 2026. Supports: a workflow can run only on pushes to given branches that change given paths, and `timeout-minutes` bounds a job or step, which keeps the CI check to this branch and folder and limits its time. <https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax>
 
 ### Supporting media and evidence
 
@@ -783,6 +946,10 @@ All sources accessed November 4–29, 2026. Pilot data: CyberLab dataset version
 - [assets/context.png](assets/context.png) and [assets/architecture.png](assets/architecture.png): Figures 2 and 3; sources in [assets/context.dot](assets/context.dot) and [assets/architecture.dot](assets/architecture.dot).
 - [evidence/feasibility/README.md](evidence/feasibility/README.md): feasibility experiment question, setup, findings and limits; configuration, scripts and [output.txt](evidence/feasibility/output.txt) in the same folder.
 - Figures 4 and 5 (Section 7) are Mermaid sequence diagrams written in DESIGN.md itself; GitHub draws them when the file is viewed.
+- [README.md](README.md): run instructions for the prototype; code in [node/](node/) and [lab/](lab/).
+- [evidence/tests/T1](evidence/tests/T1/README.md) and [evidence/tests/T3](evidence/tests/T3/README.md): the normal and adverse test runs of December 6, 2026, with raw logs.
+- [evidence/bench](evidence/bench/README.md): the benchmark against the baseline, with raw results and [analyze_stall.py](evidence/bench/analyze_stall.py).
+- [evidence/ci](evidence/ci/README.md): the recorded CI runs and their logs.
 
 ### Final document check
 

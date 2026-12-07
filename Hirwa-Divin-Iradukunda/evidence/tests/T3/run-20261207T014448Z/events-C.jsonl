@@ -1,0 +1,4 @@
+{"time": "2026-12-07T01:44:52.704Z", "event": "start", "sender": null, "campus": "C", "address": null, "outcome": null, "k": 2, "expiry_seconds": 86400.0}
+{"time": "2026-12-07T01:44:54.835Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.60", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T01:44:55.182Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.60", "outcome": "unavailable", "current_reports": 2}
+{"time": "2026-12-07T01:45:03.010Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.60", "outcome": null}

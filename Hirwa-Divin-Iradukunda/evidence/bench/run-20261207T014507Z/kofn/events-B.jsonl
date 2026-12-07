@@ -1,0 +1,101 @@
+{"time": "2026-12-07T02:09:49.433Z", "event": "start", "sender": null, "campus": "B", "address": null, "outcome": null, "k": 2, "expiry_seconds": 86400.0}
+{"time": "2026-12-07T02:10:07.853Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.150", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:10:37.819Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.150", "outcome": null}
+{"time": "2026-12-07T02:10:37.909Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.150", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:10:38.071Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.150", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:10:38.184Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.150", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:11:05.206Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.151", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:11:35.127Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.151", "outcome": null}
+{"time": "2026-12-07T02:11:35.145Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.151", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:11:35.304Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.151", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:11:35.305Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.151", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:12:04.550Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.152", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:12:32.443Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.152", "outcome": null}
+{"time": "2026-12-07T02:12:32.460Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.152", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:12:32.696Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.152", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:12:32.696Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.152", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:12:59.983Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.153", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:13:27.757Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.153", "outcome": null}
+{"time": "2026-12-07T02:13:27.771Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.153", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:13:28.025Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.153", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:13:28.026Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.153", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:13:54.799Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.154", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:14:25.066Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.154", "outcome": null}
+{"time": "2026-12-07T02:14:25.084Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.154", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:14:25.234Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.154", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:14:25.235Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.154", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:14:50.138Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.155", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:15:20.385Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.155", "outcome": null}
+{"time": "2026-12-07T02:15:20.484Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.155", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:15:20.632Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.155", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:15:20.632Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.155", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:15:47.527Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.156", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:16:18.500Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.156", "outcome": null}
+{"time": "2026-12-07T02:16:18.620Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.156", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:16:18.828Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.156", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:16:18.829Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.156", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:16:47.707Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.157", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:17:15.827Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.157", "outcome": null}
+{"time": "2026-12-07T02:17:15.856Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.157", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:17:16.046Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.157", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:17:16.163Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.157", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:17:45.122Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.158", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:18:13.958Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.158", "outcome": null}
+{"time": "2026-12-07T02:18:14.036Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.158", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:18:14.214Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.158", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:18:14.388Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.158", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:18:41.416Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.159", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:19:08.691Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.159", "outcome": null}
+{"time": "2026-12-07T02:19:08.734Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.159", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:19:08.937Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.159", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:19:08.939Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.159", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:19:35.586Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.160", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:20:04.016Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.160", "outcome": null}
+{"time": "2026-12-07T02:20:04.039Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.160", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:20:04.174Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.160", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:20:04.292Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.160", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:20:29.085Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.161", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:20:57.322Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.161", "outcome": null}
+{"time": "2026-12-07T02:20:57.336Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.161", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:20:57.543Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.161", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:20:57.545Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.161", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:21:24.427Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.162", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:21:52.633Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.162", "outcome": null}
+{"time": "2026-12-07T02:21:52.692Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.162", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:21:52.840Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.162", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:21:52.840Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.162", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:22:17.794Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.163", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:22:45.948Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.163", "outcome": null}
+{"time": "2026-12-07T02:22:45.965Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.163", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:22:46.123Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.163", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:22:46.124Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.163", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:23:13.311Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.164", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:23:40.668Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.164", "outcome": null}
+{"time": "2026-12-07T02:23:40.685Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.164", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:23:40.835Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.164", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:23:40.836Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.164", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:24:09.904Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.165", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:24:37.986Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.165", "outcome": null}
+{"time": "2026-12-07T02:24:38.000Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.165", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:24:38.227Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.165", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:24:38.326Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.165", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:25:05.345Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.166", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:25:33.298Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.166", "outcome": null}
+{"time": "2026-12-07T02:25:33.338Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.166", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:25:33.521Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.166", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:25:33.523Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.166", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:26:00.763Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.167", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:26:28.612Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.167", "outcome": null}
+{"time": "2026-12-07T02:26:28.626Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.167", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:26:28.786Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.167", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:26:28.787Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.167", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:26:53.625Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.168", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:27:21.919Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.168", "outcome": null}
+{"time": "2026-12-07T02:27:21.959Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.168", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:27:22.232Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.168", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-07T02:27:22.233Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.168", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:27:49.065Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.169", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T02:28:17.241Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.169", "outcome": null}
+{"time": "2026-12-07T02:28:17.257Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.169", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T02:28:17.419Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.169", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T02:28:17.421Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.169", "outcome": "banned", "to": "A", "attempt": 1}

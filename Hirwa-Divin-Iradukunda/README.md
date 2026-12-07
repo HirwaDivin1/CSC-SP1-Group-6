@@ -17,10 +17,10 @@ The design is in [DESIGN.md](DESIGN.md). This file explains how to run the proto
 ## Requirements
 
 - Linux with Docker 20 or later and permission to use it (root, `sudo`, or membership of the `docker` group). The lab gives containers the `NET_ADMIN` capability so fail2ban can add firewall rules inside them.
-- Python 3.9 or later on the host, only for the local simulation and the benchmark summary.
+- Python 3.9 or later on the host, for the local simulation, T3's timing step and the benchmark summary.
 - About 500 MB of disk for the image. The first build downloads `debian:12-slim` and Debian packages (fail2ban 1.0.2, OpenSSH, Python 3.11).
 
-## Quick check without Docker (about 30 seconds)
+## Quick check without Docker (under a minute)
 
 ```bash
 python3 lab/sim/run_sim.py
@@ -36,11 +36,11 @@ From this folder (`Hirwa-Divin-Iradukunda/`):
 sudo systemctl start docker        # if Docker is not running
 sudo lab/run_t1.sh                 # T1 normal path, about 1 minute
 sudo lab/run_t3.sh                 # T3: fail2ban unavailable at C, about 1 minute
-sudo lab/run_bench.sh              # baseline vs k-of-n, 20 addresses each, about 25 minutes
-sudo lab/run_all.sh                # all three in order
+sudo lab/run_bench.sh              # baseline vs k-of-n, 20 addresses each, about 45 minutes
+sudo lab/run_all.sh                # all three in order, about 47 minutes
 ```
 
-Each script builds the image, creates two networks and four containers, runs its steps, prints `PASS`/`FAIL` lines, copies the evidence and removes the containers. The exit status is 0 only if every check passed. `run_bench.sh 5 2` runs a shorter benchmark (5 addresses, 2 s between campuses).
+Each script builds the image, creates two networks and four containers, runs its steps, prints `PASS`/`FAIL` lines, copies the evidence and removes the containers. For `run_t1.sh` and `run_t3.sh` the exit status is 0 only if every check passed; `run_bench.sh` reports measurements, not checks, and `run_all.sh` prints the other scripts' exit statuses at the end. `run_bench.sh 5 2` runs a shorter benchmark (5 addresses, 2 s between campuses).
 
 | Machine | Node network (member list) | Attack network |
 |---|---|---|
@@ -55,7 +55,10 @@ Both ranges are documentation address ranges, so no real host is ever involved.
 - `events-A.jsonl` … `events-C.jsonl`: each node's event log;
 - `list-*.txt`: the list command, with all reports;
 - `fail2ban-*.txt`: the shared and `sshd` jails;
-- `auth-*.log`: SSH logs.
+- `auth-*.log`: SSH logs;
+- `node-err-*.txt`: each node's error output (its start line, plus any errors).
+
+Environment variables: `EVIDENCE_ROOT` changes where a run's folder goes, `EXPIRY` sets the report lifetime in seconds (default 86400), and `KEEP_LAB=1` leaves the containers running afterwards.
 
 The benchmark also writes `results.csv` and `summary.txt`.
 
@@ -82,7 +85,7 @@ Every test script does this itself before starting and after finishing, unless `
 
 ## Continuous integration
 
-[`.github/workflows/blocklist-hirwa.yml`](../.github/workflows/blocklist-hirwa.yml), at the repository root, runs on each push to the `Hirwa-Divin-Iradukunda` branch that changes this folder. It runs the local simulation and then T1 in containers, with a 15-minute limit, and uploads the evidence as an artifact. Recorded runs are listed in DESIGN.md Section 9.
+[`.github/workflows/blocklist-hirwa.yml`](../.github/workflows/blocklist-hirwa.yml), at the repository root, runs on each push to the `Hirwa-Divin-Iradukunda` branch that changes this folder or the workflow file (it can also be started by hand). It runs the local simulation and then T1 in containers, with a 15-minute limit, and uploads the evidence as an artifact. Recorded runs are listed in DESIGN.md Section 9.
 
 ## Known limits
 

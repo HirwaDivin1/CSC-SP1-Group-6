@@ -7,7 +7,7 @@ digraph architecture {
   edge  [fontname="Helvetica", fontsize=9];
 
   subgraph cluster_c {
-    label="Campus C virtual machine"; fontname="Helvetica"; fontsize=12; style="rounded"; color="#2747d6";
+    label="Campus C machine (a container in the lab)"; fontname="Helvetica"; fontsize=12; style="rounded"; color="#2747d6";
 
     sshd     [label="SSH server\n(reused)"];
     authlog  [label="authentication log", shape=note];

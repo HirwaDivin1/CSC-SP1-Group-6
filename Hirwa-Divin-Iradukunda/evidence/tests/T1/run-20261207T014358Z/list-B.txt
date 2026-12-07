@@ -1,0 +1,6 @@
+address          state         changed_at                campuses
+203.0.113.7      applied       2026-12-07T01:44:44.542Z  A,B
+
+address          campus  source banned_at                 received_at
+203.0.113.7      A       peer   2026-12-07T01:44:18.451Z  2026-12-07T01:44:18.475Z
+203.0.113.7      B       own    2026-12-07T01:44:42.479Z  2026-12-07T01:44:42.479Z

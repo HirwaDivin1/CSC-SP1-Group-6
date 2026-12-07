@@ -1,0 +1,44 @@
+
+=== Run 20261207T014448Z started 2026-12-07T01:44:48.633Z ===
+code revision: f776fb3fb548d5736b2eb555c874763c5e4b6b20
+uncommitted changes in node/ or lab/: 0 files
+host: Linux 7.2.15-1-omarchy; Docker version 29.9.2, build a82e528901
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Step 1: stop fail2ban at C (2026-12-07T01:44:53.624Z) ===
+Shutdown successful
+PASS  fail2ban at C does not answer
+
+=== Step 2: test commands at A and B report 203.0.113.60 to C ===
+A: 2026-12-07T01:44:54.836Z sent={"campus": "A", "address": "203.0.113.60", "banned_at": "2026-12-07T01:44:54.813Z"} status=200 reply={"outcome": "counted", "current_reports": 1, "k": 2} seconds=0.023
+B: 2026-12-07T01:44:55.183Z sent={"campus": "B", "address": "203.0.113.60", "banned_at": "2026-12-07T01:44:55.001Z"} status=503 reply={"outcome": "unavailable", "current_reports": 2, "k": 2} seconds=0.181
+PASS  A's report: 200 counted
+PASS  B's report: 503 unavailable
+
+=== Step 2 result: C while fail2ban is down (2026-12-07T01:44:57.216Z) ===
+address          state         changed_at                campuses
+203.0.113.60     ban_pending   2026-12-07T01:44:56.705Z  A,B
+PASS  C's list: 203.0.113.60 with A,B and state ban_pending
+SSH attempt from 203.0.113.60 to C: reached
+PASS  C does not refuse 203.0.113.60 while fail2ban is down (reached the password check)
+
+=== Step 3: start fail2ban at C ===
+2026-12-07 01:45:02,481 fail2ban.configreader   [101]: WARNING 'allowipv6' not defined in 'Definition'. Using default one: 'auto'
+fail2ban at C answers commands at 01:45:02.902260919 (epoch 1796607902.902260919)
+shared jail lists 203.0.113.60 at epoch 1796607903.194270905: 0.29 s after fail2ban answered (polled every 0.05 s)
+PASS  ban applied within 2 s of fail2ban answering
+address          state         changed_at                campuses
+203.0.113.60     applied       2026-12-07T01:45:03.010Z  A,B
+PASS  C's list: state applied
+SSH attempt from 203.0.113.60 to C: refused
+PASS  C now refuses 203.0.113.60
+
+=== C's event log for 203.0.113.60 ===
+{"time": "2026-12-07T01:44:54.835Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.60", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T01:44:55.182Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.60", "outcome": "unavailable", "current_reports": 2}
+{"time": "2026-12-07T01:45:03.010Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.60", "outcome": null}
+
+=== T3 finished 2026-12-07T01:45:06.388Z: 0 failed checks ===
