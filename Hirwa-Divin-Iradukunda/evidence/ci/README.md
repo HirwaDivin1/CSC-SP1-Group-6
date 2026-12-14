@@ -17,7 +17,7 @@
 
 **Cause of the failure:** a defect in the test tool, not the node. The stand-in `fail2ban-client` ([lab/sim/fake_fail2ban_client.py](../../lab/sim/fake_fail2ban_client.py)) rewrote its `banned.json` file in place, and the simulation read the file at the moment it had been emptied for rewriting. It had not happened in any local run before the push, including 5 runs made right after the failure on the unfixed code. Commit `f776fb3` writes a new file and renames it over the old one, which a reader never sees half written; the simulation then passed 5 of 5 local runs and the CI run above.
 
-**Excerpt from the successful run** (the T1 step; runner: Ubuntu 24.04, Linux 7.0.0-1020-azure, Docker 28.0.4):
+**Excerpt from run 47730720954** (`f776fb3`, the first successful run; the T1 step; runner: Ubuntu 24.04, Linux 7.0.0-1020-azure, Docker 28.0.4):
 
 ```text
 === Run 20261207T014222Z started 2026-12-07T01:42:22.634Z ===
