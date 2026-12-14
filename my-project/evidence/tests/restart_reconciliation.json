@@ -1,0 +1,150 @@
+{
+  "run_utc": "2026-12-14T14:22:00.684547+00:00",
+  "method": "simulated COPY state fault injection and restart, not physical crash",
+  "file_size_bytes": 1048576,
+  "result": "PASS",
+  "events": [
+    {
+      "step": "upload",
+      "http_status": 201,
+      "source": null,
+      "response_bytes": 117,
+      "response": {
+        "bytes": 1048576,
+        "result": "CREATED",
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e"
+      }
+    },
+    {
+      "step": "interrupt_half",
+      "http_status": 503,
+      "source": null,
+      "response_bytes": 86,
+      "response": {
+        "error": "TRANSFER_INTERRUPTED",
+        "partial_bytes": 524288,
+        "replica_state": "INVALID"
+      }
+    },
+    {
+      "step": "restart_with_partial_b",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 128,
+      "response": {
+        "metadata_backend": "sqlite-simulation",
+        "startup_recovery": {
+          "invalidated": 1,
+          "promoted": 0,
+          "unchanged": 0
+        },
+        "status": "ok"
+      }
+    },
+    {
+      "step": "state_after_partial_restart",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 279,
+      "response": {
+        "exists": true,
+        "node_a_state": "VERIFIED",
+        "node_a_up": true,
+        "node_b_state": "INVALID",
+        "partial_files": [
+          {
+            "bytes": 524288,
+            "name": ".0aa5cf6bb55c43c9a0671e97c8363e35.part"
+          }
+        ],
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+        "size_bytes": 1048576
+      }
+    },
+    {
+      "step": "disable_a",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 20,
+      "response": {
+        "node_a_up": false
+      }
+    },
+    {
+      "step": "reject_partial_b",
+      "http_status": 503,
+      "source": null,
+      "response_bytes": 38,
+      "response": {
+        "error": "VERIFIED_COPY_UNAVAILABLE"
+      }
+    },
+    {
+      "step": "restore_a",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 19,
+      "response": {
+        "node_a_up": true
+      }
+    },
+    {
+      "step": "retry_replication",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 118,
+      "response": {
+        "bytes": 1048576,
+        "result": "VERIFIED",
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e"
+      }
+    },
+    {
+      "step": "restart_with_complete_b",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 128,
+      "response": {
+        "metadata_backend": "sqlite-simulation",
+        "startup_recovery": {
+          "invalidated": 0,
+          "promoted": 1,
+          "unchanged": 0
+        },
+        "status": "ok"
+      }
+    },
+    {
+      "step": "state_after_completed_restart",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 213,
+      "response": {
+        "exists": true,
+        "node_a_state": "VERIFIED",
+        "node_a_up": true,
+        "node_b_state": "VERIFIED",
+        "partial_files": [],
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+        "size_bytes": 1048576
+      }
+    },
+    {
+      "step": "disable_a_again",
+      "http_status": 200,
+      "source": null,
+      "response_bytes": 20,
+      "response": {
+        "node_a_up": false
+      }
+    },
+    {
+      "step": "retrieve_verified_b",
+      "http_status": 200,
+      "source": "B",
+      "response_bytes": 1048576,
+      "content_matches": true,
+      "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e"
+    }
+  ]
+}
