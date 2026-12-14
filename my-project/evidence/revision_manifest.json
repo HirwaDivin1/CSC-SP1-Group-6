@@ -1,0 +1,16 @@
+{
+  "recorded_utc": "2026-12-14T14:22:04.695249+00:00",
+  "git_commit": null,
+  "git_revision_source": "not available in local extracted copy",
+  "python": "3.13.5",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "file_sha256": {
+    "my-project/src/app.py": "66c3cc6be4f9d105b185c95bd05843c7c5eb291c740c55b46f3139f155c41906",
+    "my-project/tests/test_b05.py": "67037269f326f2823ca34f5721f34c9e2602c329a87ef3fabf62c619ebf71dc8",
+    "my-project/scripts/demo.py": "e8c3c88e1583813a055fce1bcb99c4a064d647abed694f67478161ae6835fcc8",
+    "my-project/scripts/restart_demo.py": "32e8e110afe7583b1d26d92117690def0f52aba1777786a60e19f9b424de8e3b",
+    "my-project/scripts/benchmark.py": "9b70da46acd703f3125d06c503d951e26c427d42596799a6480fb18443cde021",
+    ".github/workflows/ci.yml": "e15bf7cb59a3304027de5243f9497b672bd5629ea9bc2e1647d709fa1c2bc10b"
+  },
+  "note": "File hashes identify the local tested source; GitHub hosted CI is not asserted."
+}
