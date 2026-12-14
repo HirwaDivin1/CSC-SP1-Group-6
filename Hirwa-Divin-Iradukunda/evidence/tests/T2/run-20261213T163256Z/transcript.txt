@@ -1,0 +1,96 @@
+
+=== Run 20261213T163256Z started 2026-12-13T16:32:56.073Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Part (a): the same report from C, three times, to A and B (2026-12-13T16:33:01.439Z) ===
+to A, send 1: 2026-12-13T16:33:01.730Z sent={"campus": "C", "address": "198.51.100.20", "banned_at": "2026-12-13T16:33:01.586Z"} status=200 reply={"outcome": "counted", "current_reports": 1, "k": 2} seconds=0.143
+to A, send 2: 2026-12-13T16:33:01.995Z sent={"campus": "C", "address": "198.51.100.20", "banned_at": "2026-12-13T16:33:01.915Z"} status=200 reply={"outcome": "duplicate", "current_reports": 1, "k": 2} seconds=0.080
+to A, send 3: 2026-12-13T16:33:02.535Z sent={"campus": "C", "address": "198.51.100.20", "banned_at": "2026-12-13T16:33:02.418Z"} status=200 reply={"outcome": "duplicate", "current_reports": 1, "k": 2} seconds=0.117
+PASS  A replied counted, duplicate, duplicate (got: counted duplicate duplicate )
+PASS  A holds one row (198.51.100.20, C) (got: C )
+PASS  no shared ban for 198.51.100.20 at A
+to B, send 1: 2026-12-13T16:33:03.219Z sent={"campus": "C", "address": "198.51.100.20", "banned_at": "2026-12-13T16:33:03.200Z"} status=200 reply={"outcome": "counted", "current_reports": 1, "k": 2} seconds=0.019
+to B, send 2: 2026-12-13T16:33:03.438Z sent={"campus": "C", "address": "198.51.100.20", "banned_at": "2026-12-13T16:33:03.393Z"} status=200 reply={"outcome": "duplicate", "current_reports": 1, "k": 2} seconds=0.045
+to B, send 3: 2026-12-13T16:33:03.645Z sent={"campus": "C", "address": "198.51.100.20", "banned_at": "2026-12-13T16:33:03.628Z"} status=200 reply={"outcome": "duplicate", "current_reports": 1, "k": 2} seconds=0.017
+PASS  B replied counted, duplicate, duplicate (got: counted duplicate duplicate )
+PASS  B holds one row (198.51.100.20, C) (got: C )
+PASS  no shared ban for 198.51.100.20 at B
+
+=== Part (a): legitimate logins from 198.51.100.20 at A and B ===
+login from 198.51.100.20 at A: login-ok
+PASS  legitimate login from 198.51.100.20 at A succeeds
+login from 198.51.100.20 at B: login-ok
+PASS  legitimate login from 198.51.100.20 at B succeeds
+
+=== Part (b): reports from A and B to C at the same instant, 20 runs (2026-12-13T16:33:05.648Z) ===
+0,203.0.113.80,counted,banned,2,1,1
+PASS  run 0: one counted and one banned (got: counted / banned)
+PASS  run 0: C holds 2 rows, 1 applied, logged 1 ban
+1,203.0.113.81,counted,banned,2,1,1
+PASS  run 1: one counted and one banned (got: counted / banned)
+PASS  run 1: C holds 2 rows, 1 applied, logged 1 ban
+2,203.0.113.82,banned,counted,2,1,1
+PASS  run 2: one counted and one banned (got: banned / counted)
+PASS  run 2: C holds 2 rows, 1 applied, logged 1 ban
+3,203.0.113.83,counted,banned,2,1,1
+PASS  run 3: one counted and one banned (got: counted / banned)
+PASS  run 3: C holds 2 rows, 1 applied, logged 1 ban
+4,203.0.113.84,counted,banned,2,1,1
+PASS  run 4: one counted and one banned (got: counted / banned)
+PASS  run 4: C holds 2 rows, 1 applied, logged 1 ban
+5,203.0.113.85,counted,banned,2,1,1
+PASS  run 5: one counted and one banned (got: counted / banned)
+PASS  run 5: C holds 2 rows, 1 applied, logged 1 ban
+6,203.0.113.86,counted,banned,2,1,1
+PASS  run 6: one counted and one banned (got: counted / banned)
+PASS  run 6: C holds 2 rows, 1 applied, logged 1 ban
+7,203.0.113.87,counted,banned,2,1,1
+PASS  run 7: one counted and one banned (got: counted / banned)
+PASS  run 7: C holds 2 rows, 1 applied, logged 1 ban
+8,203.0.113.88,banned,counted,2,1,1
+PASS  run 8: one counted and one banned (got: banned / counted)
+PASS  run 8: C holds 2 rows, 1 applied, logged 1 ban
+9,203.0.113.89,banned,counted,2,1,1
+PASS  run 9: one counted and one banned (got: banned / counted)
+PASS  run 9: C holds 2 rows, 1 applied, logged 1 ban
+10,203.0.113.90,counted,banned,2,1,1
+PASS  run 10: one counted and one banned (got: counted / banned)
+PASS  run 10: C holds 2 rows, 1 applied, logged 1 ban
+11,203.0.113.91,counted,banned,2,1,1
+PASS  run 11: one counted and one banned (got: counted / banned)
+PASS  run 11: C holds 2 rows, 1 applied, logged 1 ban
+12,203.0.113.92,counted,banned,2,1,1
+PASS  run 12: one counted and one banned (got: counted / banned)
+PASS  run 12: C holds 2 rows, 1 applied, logged 1 ban
+13,203.0.113.93,counted,banned,2,1,1
+PASS  run 13: one counted and one banned (got: counted / banned)
+PASS  run 13: C holds 2 rows, 1 applied, logged 1 ban
+14,203.0.113.94,counted,banned,2,1,1
+PASS  run 14: one counted and one banned (got: counted / banned)
+PASS  run 14: C holds 2 rows, 1 applied, logged 1 ban
+15,203.0.113.95,banned,counted,2,1,1
+PASS  run 15: one counted and one banned (got: banned / counted)
+PASS  run 15: C holds 2 rows, 1 applied, logged 1 ban
+16,203.0.113.96,banned,counted,2,1,1
+PASS  run 16: one counted and one banned (got: banned / counted)
+PASS  run 16: C holds 2 rows, 1 applied, logged 1 ban
+17,203.0.113.97,banned,counted,2,1,1
+PASS  run 17: one counted and one banned (got: banned / counted)
+PASS  run 17: C holds 2 rows, 1 applied, logged 1 ban
+18,203.0.113.98,counted,banned,2,1,1
+PASS  run 18: one counted and one banned (got: counted / banned)
+PASS  run 18: C holds 2 rows, 1 applied, logged 1 ban
+19,203.0.113.99,counted,banned,2,1,1
+PASS  run 19: one counted and one banned (got: counted / banned)
+PASS  run 19: C holds 2 rows, 1 applied, logged 1 ban
+
+=== Send times in part (b): seconds between A's and B's reply times ===
+reply-time difference: median 0.161 s, max 0.249 s over 20 runs
+
+=== T2 finished 2026-12-13T16:33:59.487Z: 0 failed checks ===

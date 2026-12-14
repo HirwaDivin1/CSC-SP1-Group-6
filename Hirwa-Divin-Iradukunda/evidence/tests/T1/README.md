@@ -25,8 +25,14 @@
 | fail2ban at C | shared jail `['203.0.113.7']`; `sshd` jail empty (C never banned it locally) | [fail2ban-C.txt](run-20261207T014358Z/fail2ban-C.txt) |
 | No report from C | A's and B's logs contain no report from C (192.0.2.13) | events-A, events-B |
 
-**Unexpected:** B's own report has `banned_at` 01:44:42.479 (when the hook's request arrived), but B logged its `local_ban` 2.08 s later. At A, where the count stayed at 1, the gap was 17 ms. B's [node-err-B.txt](run-20261207T014358Z/node-err-B.txt) holds one `BrokenPipeError` from replying to the hook after it had given up. The same 2-second stall appears for every address in the benchmark; DESIGN.md Section 10 explains it and the correction plan. It did not change any T1 outcome.
+**Unexpected:** B's own report has `banned_at` 01:44:42.479 (when the hook's request arrived), but B logged its `local_ban` 2.08 s later. At A, where the count stayed at 1, the gap was 17 ms. B's [node-err-B.txt](run-20261207T014358Z/node-err-B.txt) holds one `BrokenPipeError` from replying to the hook after it had given up. The same 2-second stall appears for every address in the benchmark; DESIGN.md Section 10 explains it; it was fixed on December 13 (rerun below). It did not change any T1 outcome.
 
 **Also run in CI:** the same script ran on GitHub's runner for the same revision and passed ([evidence/ci](../../ci/README.md)).
 
-**Limits:** one run; one attacker address; containers on one laptop sharing one clock, so the times above carry no clock offset but say nothing about real campus networks.
+**Limits:** two runs (December 6 and 13); one attacker address; containers on one laptop sharing one clock, so the times above carry no clock offset but say nothing about real campus networks.
+
+## Rerun after the stall fix (December 13, 2026)
+
+**Run:** [run-20261213T163136Z](run-20261213T163136Z/) (16:31:36–16:32:26 UTC), by `sudo lab/run_all.sh`, on `7b00c1b` plus the uncommitted Assignment 6 changes (fixed by [code-at-run-20261213.sha256](../../code-at-run-20261213.sha256)); Linux 7.3.6, Docker 29.10.1, otherwise the same environment. `POST /local-ban` now replies `202 accepted` before the node records the ban (DESIGN.md Section 5).
+
+**Observed:** all 11 checks passed again. The "Unexpected" result above is gone: B's report has `banned_at` 16:32:21.569, B logged `ban` at 16:32:21.697 and `local_ban` … `banned` at 16:32:21.845 (**0.28 s**, was 2.08 s), and C logged `ban` at 16:32:22.007, 0.44 s after B's hook request. [node-err-B.txt](run-20261213T163136Z/node-err-B.txt) has no `BrokenPipeError`.

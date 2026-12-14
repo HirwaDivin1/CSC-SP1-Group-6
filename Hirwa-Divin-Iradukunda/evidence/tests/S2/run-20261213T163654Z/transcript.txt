@@ -1,0 +1,56 @@
+
+=== Run 20261213T163654Z started 2026-12-13T16:36:54.377Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Setup: restart C's node with the test-only switch (2026-12-13T16:36:59.548Z) ===
+PASS  C's node is running with the switch
+
+=== Step 1: failed logins from 203.0.113.50 at A until fail2ban at A bans it (2026-12-13T16:37:05.956Z) ===
+attempts that reached A's password check: 3
+PASS  C counted A's report and is still running
+PASS  C's node still running after one report
+
+=== Step 2: failed logins from 203.0.113.50 at B until fail2ban at B bans it (2026-12-13T16:37:22.932Z) ===
+attempts that reached B's password check: 3
+C's node stopped at 2026-12-13T16:37:39.615Z
+PASS  C's node stopped after committing the decision
+{"time": "2026-12-13T16:37:20.838Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.50", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:37:37.763Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.50", "outcome": "test_stop", "current_reports": 2}
+PASS  C logged test_stop for B's report
+address          state         changed_at                campuses
+203.0.113.50     ban_pending   2026-12-13T16:37:37.750Z  A,B
+PASS  C's database: 203.0.113.50 with A,B and state ban_pending
+PASS  no ban for 203.0.113.50 in C's fail2ban
+SSH attempt from 203.0.113.50 to C: reached
+PASS  C does not refuse 203.0.113.50 while its node is down
+waiting for B's sender to give up on C (4 attempts, about 14 s)
+{"time": "2026-12-13T16:37:37.924Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.50", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-13T16:37:43.769Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.50", "outcome": "lost", "to": "C", "attempt": 4}
+PASS  B logged lost for C after 4 attempts
+
+=== Step 3: restart C's node without the switch (2026-12-13T16:37:44.141Z) ===
+shared jail at C lists 203.0.113.50 1.187 s after the restart began
+PASS  START applied the ban: C's shared jail lists 203.0.113.50
+address          state         changed_at                campuses
+203.0.113.50     applied       2026-12-13T16:37:44.921Z  A,B
+PASS  C's database: state applied
+SSH attempt from 203.0.113.50 to C: refused
+PASS  C now refuses 203.0.113.50
+
+=== Step 4: B's report repeated after the restart ===
+2026-12-13T16:37:46.217Z sent={"campus": "B", "address": "203.0.113.50", "banned_at": "2026-12-13T16:37:46.186Z"} status=200 reply={"outcome": "duplicate", "current_reports": 2, "k": 2} seconds=0.031
+PASS  the repeat returns duplicate
+
+=== C's event log for 203.0.113.50 ===
+{"time": "2026-12-13T16:37:20.838Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.50", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:37:37.763Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.50", "outcome": "test_stop", "current_reports": 2}
+{"time": "2026-12-13T16:37:44.921Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.50", "outcome": null}
+{"time": "2026-12-13T16:37:46.217Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.50", "outcome": "duplicate"}
+
+=== S2 finished 2026-12-13T16:37:48.315Z: 0 failed checks ===

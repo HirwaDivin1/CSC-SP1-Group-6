@@ -190,6 +190,10 @@ def main():
         check("invalid: body over 1 KB -> 400", (st, o) == (400, "invalid"))
         st, o = post(C.ip, "/local-ban", {"address": "203.0.113.95"}, A.ip)
         check("local-ban from another machine -> 403 not_member", (st, o) == (403, "not_member"))
+        st, o = post(C.ip, "/local-ban", {"address": "203.0.113.94"}, "127.0.0.1")
+        check("local-ban replies 202 accepted before recording", (st, o) == (202, "accepted"))
+        check("local-ban: the report is recorded after the reply",
+              wait_for(lambda: C.state("203.0.113.94")[1] == ["C"]))
 
         # --- T3 logic (S3): fail2ban down at C when B's report brings the count to k ---
         s = "203.0.113.60"

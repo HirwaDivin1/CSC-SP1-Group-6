@@ -1,0 +1,59 @@
+
+=== Run 20261213T163400Z started 2026-12-13T16:34:00.816Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=60
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Step 1: failed logins from 203.0.113.70 at A until fail2ban at A bans it (2026-12-13T16:34:06.597Z) ===
+attempts that reached A's password check: 3
+PASS  A's fail2ban banned 203.0.113.70 locally
+A's report banned_at: 2026-12-13T16:34:22.619Z (expires at +60 s)
+
+=== Step 2: wait until 20 s after A's ban, then failed logins at B ===
+start at B: 2026-12-13T16:34:42.623Z
+attempts that reached B's password check: 3
+PASS  B's fail2ban banned 203.0.113.70 locally
+PASS  C banned 203.0.113.70 after B's report
+C's ban event: 2026-12-13T16:35:00.681Z
+
+=== Step 3: wait for A's report to expire at C (16:34:22 + 60 s) ===
+C's lift event: 2026-12-13T16:35:23.632Z
+lift came 1.013 s after A's report expired
+PASS  C lifted within 5 s after A's report expired, not before (got 1.013 s)
+PASS  C's shared jail no longer lists 203.0.113.70
+SSH attempt from 203.0.113.70 to C: reached
+PASS  the test machine reaches C's password check again
+PASS  A's local ban of 203.0.113.70 remains
+PASS  B's local ban of 203.0.113.70 remains
+
+=== Step 4: a test command at A sends C a report with banned_at 61 s old ===
+2026-12-13T16:35:27.741Z sent={"campus": "A", "address": "203.0.113.70", "banned_at": "2026-12-13T16:34:26.551Z"} status=200 reply={"outcome": "expired", "current_reports": null, "k": 2} seconds=0.004
+PASS  the old report returns 200 expired
+
+=== Event logs for 203.0.113.70 ===
+A:
+{"time": "2026-12-13T16:34:22.639Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "A", "address": "203.0.113.70", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:34:22.659Z", "event": "send", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.70", "outcome": "counted", "to": "B", "attempt": 1}
+{"time": "2026-12-13T16:34:22.660Z", "event": "send", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.70", "outcome": "counted", "to": "C", "attempt": 1}
+{"time": "2026-12-13T16:35:00.679Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.70", "outcome": null}
+{"time": "2026-12-13T16:35:00.701Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.70", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-13T16:35:23.208Z", "event": "lift", "sender": null, "campus": null, "address": "203.0.113.70", "outcome": null}
+B:
+{"time": "2026-12-13T16:34:22.658Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.70", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:35:00.425Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.70", "outcome": null}
+{"time": "2026-12-13T16:35:00.533Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.70", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-13T16:35:00.700Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.70", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-13T16:35:00.702Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.70", "outcome": "banned", "to": "A", "attempt": 1}
+{"time": "2026-12-13T16:35:22.933Z", "event": "lift", "sender": null, "campus": null, "address": "203.0.113.70", "outcome": null}
+C:
+{"time": "2026-12-13T16:34:22.660Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.70", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:35:00.681Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.70", "outcome": null}
+{"time": "2026-12-13T16:35:00.699Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.70", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-13T16:35:23.632Z", "event": "lift", "sender": null, "campus": null, "address": "203.0.113.70", "outcome": null}
+{"time": "2026-12-13T16:35:27.741Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.70", "outcome": "expired"}
+
+=== T4 finished 2026-12-13T16:35:30.103Z: 0 failed checks ===

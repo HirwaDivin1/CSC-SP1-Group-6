@@ -28,6 +28,9 @@ FUTURE_SKEW = 60         # seconds a banned_at may be ahead of this node's clock
 F2B_TIMEOUT = 5          # seconds per fail2ban-client call
 TICK_SECONDS = 1         # expiry timer period
 TICK_CHANGES = 10        # fail2ban changes per expiry-timer pass
+# Test-only switch for adverse scenario S2 (Section 8): stop the process right after a
+# ban_pending decision is committed, before fail2ban is called or the caller gets a reply.
+TEST_STOP_AFTER_PENDING = os.environ.get("BLOCKLIST_TEST_STOP_AFTER_PENDING") == "1"
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS report (
@@ -46,7 +49,7 @@ CREATE TABLE IF NOT EXISTS shared_ban (
 );
 """
 
-HTTP_STATUS = {"counted": 200, "banned": 200, "already_banned": 200, "duplicate": 200,
+HTTP_STATUS = {"accepted": 202, "counted": 200, "banned": 200, "already_banned": 200, "duplicate": 200,
                "expired": 200, "not_member": 403, "invalid": 400, "unavailable": 503,
                "not_saved": 500, "over_limit": 429}
 
@@ -191,13 +194,21 @@ class Node:
             self.log("local_ban", caller_ip, self.own, address if isinstance(address, str) else None, "invalid")
             return "invalid", None
         t = time.time()
+        # Reply first, then work: RECORD may call fail2ban-client while the hook that sent this
+        # request is still running inside fail2ban, which runs one action command at a time
+        # (one global command lock). Waiting here held fail2ban until the hook's 2 s timeout
+        # (Section 10, the 2-second wait).
+        threading.Thread(target=self.local_ban_work, args=(address, t, caller_ip),
+                         daemon=True).start()
+        return "accepted", None
+
+    def local_ban_work(self, address, t, caller_ip):
         outcome, n = self.record(self.own, address, t, "own", caller_ip)
         if outcome not in ("not_saved", "over_limit"):      # includes duplicate
             for campus, ip in self.members.items():
                 if campus != self.own:
                     threading.Thread(target=self.send, args=(campus, ip, address, t),
                                      daemon=True).start()
-        return outcome, n
 
     # ---------- RECORD ----------
     def record(self, campus, address, t, source, sender):
@@ -246,6 +257,9 @@ class Node:
                     pass
                 self.log(event, sender, campus, address, "not_saved", error=str(e))
                 return "not_saved", None
+            if TEST_STOP_AFTER_PENDING:
+                self.log(event, sender, campus, address, "test_stop", current_reports=n)
+                os._exit(3)
             if self.f2b("set", "shared", "banip", address) is None:
                 self.log(event, sender, campus, address, "unavailable", current_reports=n)
                 return "unavailable", n                # stays ban_pending; EXPIRY_TICK retries

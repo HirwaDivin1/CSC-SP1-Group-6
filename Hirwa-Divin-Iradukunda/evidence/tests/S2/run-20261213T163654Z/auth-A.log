@@ -1,0 +1,16 @@
+2026-12-13T16:36:56.384135+00:00 campus-a sshd[12]: Server listening on 0.0.0.0 port 22.
+2026-12-13T16:36:56.384199+00:00 campus-a sshd[12]: Server listening on :: port 22.
+2026-12-13T16:37:06.316992+00:00 campus-a sshd[58]: Invalid user test from 203.0.113.50 port 37995
+2026-12-13T16:37:06.325199+00:00 campus-a sshd[58]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:37:06.325263+00:00 campus-a sshd[58]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.50 
+2026-12-13T16:37:08.544489+00:00 campus-a sshd[58]: Failed password for invalid user test from 203.0.113.50 port 37995 ssh2
+2026-12-13T16:37:08.554281+00:00 campus-a sshd[58]: Connection closed by invalid user test 203.0.113.50 port 37995 [preauth]
+2026-12-13T16:37:13.213059+00:00 campus-a sshd[109]: Invalid user test from 203.0.113.50 port 47227
+2026-12-13T16:37:13.222435+00:00 campus-a sshd[109]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:37:13.222469+00:00 campus-a sshd[109]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.50 
+2026-12-13T16:37:15.401490+00:00 campus-a sshd[109]: Failed password for invalid user test from 203.0.113.50 port 47227 ssh2
+2026-12-13T16:37:15.450879+00:00 campus-a sshd[109]: Connection closed by invalid user test 203.0.113.50 port 47227 [preauth]
+2026-12-13T16:37:20.113798+00:00 campus-a sshd[160]: Invalid user test from 203.0.113.50 port 44735
+2026-12-13T16:37:20.122388+00:00 campus-a sshd[160]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:37:20.122442+00:00 campus-a sshd[160]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.50 
+2026-12-13T16:37:21.930283+00:00 campus-a sshd[160]: Failed password for invalid user test from 203.0.113.50 port 44735 ssh2

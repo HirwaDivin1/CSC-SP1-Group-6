@@ -1,4 +1,4 @@
-# Shared functions for the container lab. Sourced by run_t1.sh, run_t3.sh and run_bench.sh.
+# Shared functions for the container lab. Sourced by every lab/run_*.sh test script.
 #
 # Machines (one Docker image, lab/Dockerfile):
 #   campus-a/b/c  node network 192.0.2.11-13 (member list), attack network 203.0.113.11-13
@@ -123,6 +123,34 @@ fail_until_banned() {
 auth_attempts() { in_c "$2" "grep -c 'Invalid user test from $1 ' /var/log/auth.log || true" 2>/dev/null; }
 
 events() { in_c "$1" "cat /var/lib/blocklist/events.jsonl"; }
+
+# Stop or start the blocklist node at campus $1 (fail2ban keeps running). The node's process id
+# is kept in node.pid, so only that process is stopped. start_node takes optional VAR=value
+# settings for the node's environment (S2 uses its test-only switch).
+stop_node() {
+  in_c "$1" 'p=$(cat /var/lib/blocklist/node.pid 2>/dev/null); [ -n "$p" ] && kill "$p" 2>/dev/null;
+    for i in $(seq 1 50); do [ -n "$p" ] && kill -0 "$p" 2>/dev/null || break; sleep 0.1; done;
+    rm -f /var/lib/blocklist/node.pid'
+}
+node_running() {
+  in_c "$1" 'p=$(cat /var/lib/blocklist/node.pid 2>/dev/null); [ -n "$p" ] && kill -0 "$p" 2>/dev/null'
+}
+node_stopped() { ! node_running "$1"; }
+start_node() {
+  local c=$1 n; shift
+  n=$(in_c "$c" "grep -c '\"event\": \"start\"' /var/lib/blocklist/events.jsonl 2>/dev/null || true")
+  docker exec -d "campus-$c" env "$@" sh -c 'python3 /opt/blocklist/node/blocklist_node.py \
+    --config /etc/blocklist/members.json --db /var/lib/blocklist/blocklist.db \
+    --log /var/lib/blocklist/events.jsonl 2>>/var/lib/blocklist/node.err & echo $! > /var/lib/blocklist/node.pid; wait'
+  for i in $(seq 1 60); do   # wait for this start's START event
+    [ "$(in_c "$c" "grep -c '\"event\": \"start\"' /var/lib/blocklist/events.jsonl")" -gt "${n:-0}" ] && return 0
+    sleep 0.5
+  done
+  echo "node at $c did not start"; return 1
+}
+
+# Seconds between two epoch times, 3 decimals.
+secs() { python3 -c "print(f'{float(\"$2\") - float(\"$1\"):.3f}')"; }
 
 # expect <description> <command...>: run a check, print PASS/FAIL, remember failures.
 FAILS=0

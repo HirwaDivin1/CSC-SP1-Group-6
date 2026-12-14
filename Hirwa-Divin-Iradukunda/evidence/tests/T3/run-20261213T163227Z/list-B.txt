@@ -1,0 +1,4 @@
+address          state         changed_at                campuses
+(no shared bans)
+
+address          campus  source banned_at                 received_at

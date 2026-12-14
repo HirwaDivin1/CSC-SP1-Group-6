@@ -1,0 +1,4 @@
+{"time": "2026-12-13T16:32:58.701Z", "event": "start", "sender": null, "campus": "A", "address": null, "outcome": null, "k": 2, "expiry_seconds": 86400.0}
+{"time": "2026-12-13T16:33:01.729Z", "event": "report", "sender": "192.0.2.13", "campus": "C", "address": "198.51.100.20", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:33:01.994Z", "event": "report", "sender": "192.0.2.13", "campus": "C", "address": "198.51.100.20", "outcome": "duplicate"}
+{"time": "2026-12-13T16:33:02.534Z", "event": "report", "sender": "192.0.2.13", "campus": "C", "address": "198.51.100.20", "outcome": "duplicate"}

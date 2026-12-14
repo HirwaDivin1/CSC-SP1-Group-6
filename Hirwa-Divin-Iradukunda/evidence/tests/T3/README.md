@@ -34,4 +34,10 @@ The expiry timer's retry, not a new report, applied the ban: no report arrived a
 
 **Debug run before this one:** a run during development (December 6) also passed T3 (0.33 s from fail2ban answering to the ban); its output is not kept in the repository because it ran on uncommitted code.
 
-**Limits:** one run; fail2ban was stopped cleanly. A hung fail2ban (commands that never answer) is not tested: then each call waits up to 5 s (Section 7).
+**Limits:** two runs (December 6 and 13); fail2ban was stopped cleanly. A hung fail2ban (commands that never answer) is not tested: then each call waits up to 5 s (Section 7).
+
+## Rerun after the stall fix (December 13, 2026)
+
+**Run:** [run-20261213T163227Z](run-20261213T163227Z/) (16:32:27–16:32:43 UTC), by `sudo lab/run_all.sh`, on `7b00c1b` plus the uncommitted Assignment 6 changes (fixed by [code-at-run-20261213.sha256](../../code-at-run-20261213.sha256)); Linux 7.3.6, Docker 29.10.1.
+
+**Observed:** all 8 checks passed again. A's report `counted`, B's `503 unavailable`; `ban_pending` and SSH reached while fail2ban was down; C logged `ban` at 16:32:40.938, 0.06 s after fail2ban answered (16:32:40.876), and the test saw it in the shared jail at 0.19 s; then `applied` and SSH refused ([transcript.txt](run-20261213T163227Z/transcript.txt)). This test does not use the hook, so the fix was not expected to change it.
