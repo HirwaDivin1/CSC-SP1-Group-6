@@ -1,0 +1,14 @@
+upload: HTTP 201 source=-
+interrupt_half: HTTP 503 source=-
+restart_with_partial_b: HTTP 200 source=-
+state_after_partial_restart: HTTP 200 source=-
+disable_a: HTTP 200 source=-
+reject_partial_b: HTTP 503 source=-
+restore_a: HTTP 200 source=-
+retry_replication: HTTP 200 source=-
+restart_with_complete_b: HTTP 200 source=-
+state_after_completed_restart: HTTP 200 source=-
+disable_a_again: HTTP 200 source=-
+retrieve_verified_b: HTTP 200 source=B
+PASS: startup reconciliation protects partial bytes and promotes only verified complete bytes
+Evidence: evidence/tests/restart_reconciliation.json
