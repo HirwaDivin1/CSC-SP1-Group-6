@@ -1,1 +1,582 @@
+{
+  "utc_run_time": "2026-12-14T14:22:03.734369+00:00",
+  "environment": {
+    "python": "3.13.5",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "machine": "x86_64",
+    "protocol": "127.0.0.1 HTTP",
+    "metadata": "SQLite (not PostgreSQL)",
+    "storage": "two local directories on same host",
+    "workload_bytes": 1048576,
+    "warmup_count": 1,
+    "trial_count": 20
+  },
+  "baseline_single_node": {
+    "upload": {
+      "status": 201,
+      "source": null,
+      "elapsed_ms": 25.452,
+      "correct": false
+    },
+    "replication": null,
+    "warmup": {
+      "status": 200,
+      "source": "A",
+      "elapsed_ms": 6.989,
+      "correct": true
+    },
+    "normal_trials": [
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.347,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.711,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.833,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 5.345,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.01,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.893,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.727,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 6.061,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 4.376,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 5.737,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.976,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.311,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 4.753,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.356,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.924,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.847,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.447,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.807,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.14,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.738,
+        "correct": true
+      }
+    ],
+    "node_a_unavailable_trials": [
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.284,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.385,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.031,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.047,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.158,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.246,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.31,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.249,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 0.922,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.463,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.143,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.668,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.252,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.111,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.069,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.013,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.05,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.189,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.534,
+        "correct": false
+      },
+      {
+        "status": 503,
+        "source": null,
+        "elapsed_ms": 1.306,
+        "correct": false
+      }
+    ]
+  },
+  "two_node_simulation": {
+    "upload": {
+      "status": 201,
+      "source": null,
+      "elapsed_ms": 16.809,
+      "correct": false
+    },
+    "replication": {
+      "status": 200,
+      "source": null,
+      "elapsed_ms": 15.175,
+      "correct": false
+    },
+    "warmup": {
+      "status": 200,
+      "source": "A",
+      "elapsed_ms": 2.648,
+      "correct": true
+    },
+    "normal_trials": [
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 6.69,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.625,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.545,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.59,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.737,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.853,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.811,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.605,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.47,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.382,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.445,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.806,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.518,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.935,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 3.141,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.762,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.407,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.378,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.808,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "A",
+        "elapsed_ms": 2.463,
+        "correct": true
+      }
+    ],
+    "node_a_unavailable_trials": [
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.541,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.884,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.891,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.682,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.342,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 3.05,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.744,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.571,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.645,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 4.015,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.812,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.95,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 3.326,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 3.647,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 3.358,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 3.37,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.813,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.541,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 2.835,
+        "correct": true
+      },
+      {
+        "status": 200,
+        "source": "B",
+        "elapsed_ms": 3.122,
+        "correct": true
+      }
+    ]
+  },
+  "summary": {
+    "baseline_normal": {
+      "count": 20,
+      "successful_correct": 20,
+      "meets_target": 20,
+      "target_ms": 2000,
+      "median_success_ms": 2.909,
+      "max_success_ms": 6.061,
+      "failures": 0
+    },
+    "replicated_normal": {
+      "count": 20,
+      "successful_correct": 20,
+      "meets_target": 20,
+      "target_ms": 2000,
+      "median_success_ms": 2.75,
+      "max_success_ms": 6.69,
+      "failures": 0
+    },
+    "baseline_node_a_unavailable": {
+      "count": 20,
+      "successful_correct": 0,
+      "meets_target": 0,
+      "target_ms": 5000,
+      "median_success_ms": null,
+      "max_success_ms": null,
+      "failures": 20
+    },
+    "replicated_node_a_unavailable": {
+      "count": 20,
+      "successful_correct": 20,
+      "meets_target": 20,
+      "target_ms": 5000,
+      "median_success_ms": 2.859,
+      "max_success_ms": 4.015,
+      "failures": 0
+    },
+    "replication_one_trial": {
+      "status": 200,
+      "elapsed_ms": 15.175,
+      "success_http": true,
+      "scope": "one HTTP-triggered local file copy with checksum verification, not 20-replication QT-02 acceptance"
+    }
+  }
+}
 
