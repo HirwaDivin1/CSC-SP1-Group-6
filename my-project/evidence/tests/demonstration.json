@@ -1,1 +1,151 @@
-
+{
+  "run_utc": "2026-12-14T14:21:58.064169+00:00",
+  "workload_bytes": 1048576,
+  "expected_sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+  "backend": "SQLite metadata and local directories (simulation)",
+  "result": "PASS",
+  "events": [
+    {
+      "step": "upload",
+      "method": "PUT",
+      "path": "/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 201,
+      "source": null,
+      "response_bytes": 117,
+      "response": {
+        "bytes": 1048576,
+        "result": "CREATED",
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e"
+      }
+    },
+    {
+      "step": "normal_get",
+      "method": "GET",
+      "path": "/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 200,
+      "source": "A",
+      "response_bytes": 1048576,
+      "returned_sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+      "matches_expected_sha256": true
+    },
+    {
+      "step": "interrupt_replication",
+      "method": "POST",
+      "path": "/admin/replicate/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2?interrupt=1",
+      "status": 503,
+      "source": null,
+      "response_bytes": 86,
+      "response": {
+        "error": "TRANSFER_INTERRUPTED",
+        "partial_bytes": 524288,
+        "replica_state": "INVALID"
+      }
+    },
+    {
+      "step": "saved_state_after_interrupt",
+      "method": "GET",
+      "path": "/admin/state/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 200,
+      "source": null,
+      "response_bytes": 279,
+      "response": {
+        "exists": true,
+        "node_a_state": "VERIFIED",
+        "node_a_up": true,
+        "node_b_state": "INVALID",
+        "partial_files": [
+          {
+            "bytes": 524288,
+            "name": ".cb409f12a99c45d6ae977a740f94505c.part"
+          }
+        ],
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+        "size_bytes": 1048576
+      }
+    },
+    {
+      "step": "node_a_down",
+      "method": "POST",
+      "path": "/admin/node-a?up=0",
+      "status": 200,
+      "source": null,
+      "response_bytes": 20,
+      "response": {
+        "node_a_up": false
+      }
+    },
+    {
+      "step": "adverse_get_no_verified_replica",
+      "method": "GET",
+      "path": "/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 503,
+      "source": null,
+      "response_bytes": 38,
+      "response": {
+        "error": "VERIFIED_COPY_UNAVAILABLE"
+      }
+    },
+    {
+      "step": "node_a_restore",
+      "method": "POST",
+      "path": "/admin/node-a?up=1",
+      "status": 200,
+      "source": null,
+      "response_bytes": 19,
+      "response": {
+        "node_a_up": true
+      }
+    },
+    {
+      "step": "retry_replication",
+      "method": "POST",
+      "path": "/admin/replicate/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 200,
+      "source": null,
+      "response_bytes": 118,
+      "response": {
+        "bytes": 1048576,
+        "result": "VERIFIED",
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e"
+      }
+    },
+    {
+      "step": "saved_state_after_retry",
+      "method": "GET",
+      "path": "/admin/state/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 200,
+      "source": null,
+      "response_bytes": 213,
+      "response": {
+        "exists": true,
+        "node_a_state": "VERIFIED",
+        "node_a_up": true,
+        "node_b_state": "VERIFIED",
+        "partial_files": [],
+        "sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+        "size_bytes": 1048576
+      }
+    },
+    {
+      "step": "node_a_down_again",
+      "method": "POST",
+      "path": "/admin/node-a?up=0",
+      "status": 200,
+      "source": null,
+      "response_bytes": 20,
+      "response": {
+        "node_a_up": false
+      }
+    },
+    {
+      "step": "recovered_get_from_b",
+      "method": "GET",
+      "path": "/cases/LADA-DEMO-104/documents/DOC-104-01/versions/2",
+      "status": 200,
+      "source": "B",
+      "response_bytes": 1048576,
+      "returned_sha256": "226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e",
+      "matches_expected_sha256": true
+    }
+  ]
+}
