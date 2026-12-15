@@ -6,15 +6,15 @@ Course: CSC 59866
 
 Selected project : Coordinated Load and Resource Management; based on NSF Award 2542973
 
-Current assignment: 5 — Working path and initial evidence
+Current assignment: 6 — Final design and continuation plan
 
-Commit and presentation: Monday, December 7, 2026 at 6:30 p.m. New York time
+Commit deadline: Monday, December 14, 2026 at 6:30 p.m. New York time
 
-Last updated: December 6, 2026
+Last updated: December 14, 2026
 
 ## Progress note
 
-This week I connected the client, coordinator and worker processes over local HTTP. I followed one numerical job from submission to a completed result, then interrupted the acceptance reply after the coordinator had already queued a second job. Looking up its ID recovered its status, and a repeated submission left the original job intact. The [test results](#10-testing-and-verification) also extend the earlier last-slot check to two HTTP clients. The [feedback record](#feedback-responses) links the remaining issues to the current evidence. Both policies finished every benchmark job, but frequent worker transfers gave no consistent waiting-time improvement. My next step is to isolate the effect of transfers under a busier workload.
+I completed the local HTTP prototype, checked worker transfer boundaries, and fixed malformed worker completions so they return a clear error while preserving the running job. The final checks and matched benchmark are recorded in [Section 10](#10-testing-and-verification). [Section 11](#11-operation-maintenance-and-future-work) explains how to reproduce the work and continue it in Semester II.
 
 ## Contents
 
@@ -73,9 +73,7 @@ Princeton Research Computing documents a question its users encounter: a submitt
 
 ### **Six-week contribution**
 
-This semester I will investigate one small capability: using shared information about queued work and assigned workers to coordinate where a request is sent and how available workers are assigned. I plan to build a minimal coded prototype with two processing services, a small fixed worker pool, and repeatable short and long processing jobs. The initial working path will accept a job, route it, execute it, and return a result while recording its waiting and completion times.
-
-Within that prototype, I will explore a simple admission limit and reassignment of idle workers between the two services. Running jobs will finish before their workers change assignments. I will compare the coordinated behavior with round-robin routing and fixed worker allocation under the same workload and total worker count. Initial evidence will include completed jobs, waiting or response times, and rejected jobs so that rejecting more work cannot be presented as a performance improvement. Section 2 now defines the initial behavior, correctness rules, and proposed test target. The initial operation computes a numerical summary over generated integer lists.
+**Implemented and observed.** The Semester I prototype coordinates admission, routing and idle-worker assignment for two logical services and four worker processes on one machine. The HTTP path accepts a synthetic list of integers, runs the numerical summary in a worker, and returns the status and result by job ID. Section 10 links the observed normal and adverse outcomes and compares the fixed and coordinated policies.
 
 ### **Semester II scope**
 
@@ -101,7 +99,7 @@ The NSF award's three thrusts concern request-level tracking and admission, inte
 
 ### Prototype boundary and terms
 
-The initial prototype will use two processing services, A and B, and four worker processes on one machine. Both services perform the same numerical-summary operation. A worker handles one job at a time. A job is **waiting** after acceptance and before execution, **running** during execution, and **completed** after its result is recorded.
+The implemented prototype uses two processing services, A and B, and four worker processes on one machine. Both services perform the same numerical-summary operation. A worker handles one job at a time. A job is **waiting** after acceptance and before execution, **running** during execution, and **completed** after its result is recorded.
 
 Each service may hold at most eight waiting jobs, in addition to its running jobs. The initial allocation is two workers per service; an experimental coordinated approach may change this to three and one. These settings define the initial prototype configuration. The queue limit bounds accepted work but does not guarantee a response deadline.
 
@@ -142,7 +140,7 @@ Also compare mean queue waiting time, total completion time for the accepted wor
 
 ### Ordinary input/output example
 
-Start with empty queues and two workers per service. Submit job J100 with values \[2, 4, 6\]. An acceptable admission response is “accepted, J100, Service A.” Service B is also acceptable if the configured routing rule chooses it. Retrieving J100 after completion returns “completed, count 3, sum 12, mean 4.” The record identifies its service and timestamps. Acceptance means the job has been admitted; it does not mean execution has finished.
+Start with empty queues and two workers per service. Submit job J100 with values \[2, 4, 6\]. An acceptable admission response is “accepted, J100, Service A.” Service B is also acceptable if the configured routing rule chooses it. Retrieving J100 after completion returns “completed, count 3, sum 12, mean 4.” The lookup identifies the service. Acceptance, start and completion timestamps appear in the event log. Acceptance means the job has been admitted; it does not mean execution has finished.
 
 ### Unsuccessful cases
 
@@ -197,7 +195,7 @@ The table compares each approach’s design against the same requirements.
 
 ### Selection and decision records
 
-I selected Approach B for the prototype. Both policies can bound admission, route a job and return its result. Only B meets FR-04 by moving a spare worker to queued work. I will run both policies with the same request list, arrival schedule, machine, queue limits and four workers. I will compare accepted, completed and rejected counts alongside waiting times. Any observed difference applies to the combined routing and allocation policy. A future third run using the same backlog-based routing with fixed workers would isolate the added effect of worker movement.
+I selected Approach B for the prototype. Both policies can bound admission, route a job and return its result. Only B meets FR-04 by moving a spare worker to queued work. I ran both policies with the same request list, arrival schedule, machine, queue limits and four workers. I will compare accepted, completed and rejected counts alongside waiting times. Any observed difference applies to the combined routing and allocation policy. A future third run using the same backlog-based routing with fixed workers would isolate the added effect of worker movement.
 
 | Decision | Context and options | Choice and reason | Consequence and when to reconsider |
 | :---- | :---- | :---- | :---- |
@@ -218,7 +216,7 @@ The coordinator keeps the two queues, job records, tie-breaking state, and a map
 
 **Trace of the last free slot (FR-02).** A has eight waiting jobs, B has seven, and all four workers are busy. Two clients submit different valid jobs, J21 and J22. Suppose J21 obtains the coordinator lock first. Only B has room. Appending J21 reserves its last slot and creates its waiting record. J22 then obtains the lock, sees two full queues and receives a capacity rejection. Either client may win. The result assumes no worker claims another job between decisions. Later a B worker claims J21, computes its summary, and reports completion. The client can then retrieve the result.
 
-I will build the coordinator, worker loop and test client using Python’s standard HTTP, JSON, threading and queue data structures. Generated input lists stand in for research files. The processing and communication path uses real processes on one machine. The Section 9 experiment exercises the admission code directly with controlled queue contents.
+The coordinator, worker loop and test client use Python’s standard HTTP, JSON, threading and queue data structures. Generated input lists stand in for research files. The processing and communication path uses real processes on one machine. The Section 9 experiment exercises the admission code directly with controlled queue contents.
 
 **Week 5 deployment.** The driver starts the HTTP server in its own process alongside the client and launches four separate worker processes. All client and worker operations cross localhost HTTP. The run starts with two workers per service. In the normal and lost-reply checks the driver starts workers after lookup to make the waiting state observable.
 
@@ -295,6 +293,7 @@ claim(worker), under coordinator lock:
 
 complete(worker, id, result), under coordinator lock:
     if worker's current job differs from id: refuse update
+    if result is missing or not an object: return 400
     store result and completion time; mark job completed
     clear worker's current job; log completion
     check for one idle-worker transfer
@@ -326,7 +325,7 @@ sequenceDiagram
 
 *Figure 3\. The reply can be lost after J21 enters B's queue. Both paths refer to the same job record.* If J22 competes while A has eight jobs and B has seven, the first handler to reserve B's slot wins. With no intervening claim, the second sees eight at both services and returns 429\. An intervening claim can legitimately free another slot.
 
-The Week 5 implementation follows the locked operations above. Input validation runs inside the same lock as admission in this version, so scanning a long list can delay other handlers. Moving pure validation before the lock is a candidate optimization; ID, capacity and reservation must remain together.
+The implemented coordinator follows the locked operations above. A completion with a matching worker and job ID but a missing or non-object result returns HTTP 400 and leaves the job running. Input validation runs inside the same lock as admission in this version, so scanning a long list can delay other handlers. Moving pure validation before the lock is a candidate optimization; ID, capacity and reservation must remain together.
 
 ## 8 Failures and security
 
@@ -341,19 +340,29 @@ The Week 5 implementation follows the locked operations above. Input validation 
 | Caller sends an empty list, a boolean, or a list over 100,000 items | Return 400, count the invalid attempt, and allocate no job or waiting slot. |
 | Caller reuses J21 with different valid numbers to replace its result | Return 409, log the attempt and preserve the first job, values or result, and service assignment. |
 
+**Malformed worker completion.** A missing or non-object result returns HTTP 400 with `invalid-result`. The assigned worker can send a valid result for the same running job. The localhost prototype trusts worker identities and the values inside a result object. Worker authentication and result verification are deferred.
+
 **Demonstrated interruption.** The test handler closes one connection after recording acceptance and before sending the 202. The client observes a disconnected socket, queries J21 in the same live run, then repeats the POST. Section 10 reports the observed records. The client tolerates a lost reply in this case. Restart recovery and untrusted worker verification remain outside the implemented boundary.
 
 ## 9 Implementation and feasibility
 
-### Working path
+### Working end-to-end path
 
-A client submits an integer list to the coordinator, a separate worker claims and computes the summary, and the client reads the completed record by ID. Both fixed round-robin and coordinated routing use the same endpoints. The coordinated policy also transfers idle workers. Python supplies the HTTP server, process creation, queues and lock. The test driver supplies synthetic data, controlled worker startup and the dropped reply. Persistent live state, deployment on separate machines and the full quality-target evaluation remain open.
+The client, coordinator and four worker processes communicate through HTTP on localhost. A worker claims an accepted job, computes a count, sum and mean, and returns the result to the coordinator for lookup by ID. Both policies use the same interfaces.
 
-[Run instructions](README.md) · [Coordinator and worker](coordinator.py) · [Driver and tests](demo.py)
+```sh
+python3 demo.py check
+```
+
+For the normal case, the recorded final lookup for J100 returned count 3, sum 12 and mean 4 for the input `[2, 4, 6]`. For the lost-reply case, the client located J21 by ID after the connection closed. Repeating the submission returned HTTP 409 and the original job completed once. Section 10 gives the full set of checks.
+
+[Recorded integration output](evidence/week6-integration.jsonl) · [Coordinator and worker](coordinator.py) · [Test driver](demo.py) · [Run instructions](README.md)
 
 ### Continuous integration
 
-A push of source revision `f851cd5cb41a326dd4642ce9f7a7580934664233` triggered a local Git receiver to extract that revision into an empty directory and execute both the integration driver and the Week 3 admission check with Python 3.12. Both passed. The hosted workflow runs the same two commands after a push to Raian-Pial. Its hosted status is pending publication. [Recorded local CI output](evidence/ci.txt) · [Hosted workflow](.github/workflows/week5.yml)
+The Week 6 local CI check extracted source revision `ff4e36c8e6711bfea1044562b2bc06c7974e80f9` into a clean directory and ran both `python3 demo.py check` and `python3 admission_check.py` under Python 3.12.16. Both passed. The GitHub Actions workflow defines the same pair of commands for pushes to `Raian-Pial`.
+
+[Week 6 clean-checkout CI log](evidence/week6-ci.txt) · [GitHub Actions workflow](.github/workflows/week5.yml) · [Week 5 push-triggered log](evidence/ci.txt)
 
 ### Feasibility experiment
 
@@ -389,42 +398,79 @@ These are the expected outcomes specified before execution. Each run starts with
 
 ### Observed integration results
 
-Tested revision: `f851cd5cb41a326dd4642ce9f7a7580934664233`. Each check used a fresh localhost coordinator. [Raw requests, replies and job events](evidence/integration.jsonl)
+The final checks used source revision `ff4e36c8e6711bfea1044562b2bc06c7974e80f9` and fresh localhost coordinators. Controlled transfer checks used HTTP worker calls so the fixture could hold specific jobs running. The normal and lost-reply checks used separate worker processes.
 
-| Check | Observation | Finding |
-|---|---|---|
-| T1 normal, J100 with [2,4,6] | 202 at A, 200 waiting, then completed with count 3, sum 12 and mean 4. One acceptance, start and completion. | Matches FR-03 and CR-01 for this input. |
-| T3 lost reply, J21 with [2,4,6] | Client received “Remote end closed connection without response.” Lookup found J21 waiting at A. Repeat returned 409. A worker completed the original job once with the expected summary. | A known ID permits recovery while coordinator memory survives. The client observed a disconnect rather than waiting for a timer to expire. |
-| T2 last slot | With worker claims withheld and queues at 8/7, J22 received 202 at B and J21 received 429. Final queue lengths were 8/8. | Extends the [100-trial in-process check](evidence/admission_results.txt) to two HTTP clients. Either ID can win. |
-| T4 transfer boundaries | Benchmark events record transfers. The isolated last-worker refusal and busy-worker refusal checks remain planned. | Run controlled assignment cases before making a general FR-04 claim. |
+| Requirement and check | Expected | Observed |
+| :---- | :---- | :---- |
+| FR-01, invalid input and T3 repeat | Invalid payload returns 400 without claiming the ID. A repeat valid ID returns 409. | An empty list returned 400, left the queues empty and allowed later use of J1. Repeating J21 returned 409. |
+| FR-02 / CR-02, T2 last slot | With A at eight and B at seven, exactly one concurrent request gets B's last slot. | The replies contained one 202 and one 429. Both queues ended at eight. The accepted ID appeared once and the rejected ID was absent. |
+| FR-03 / CR-01, T1 normal job | J100 gets one acceptance, start and completion with count 3, sum 12 and mean 4. | HTTP 202, waiting lookup and completed lookup with the expected result. The log showed one of each event. |
+| FR-03 / CR-01, T3 lost reply | Lookup finds the job. A repeat preserves the original execution and result. | Client saw a disconnect. J21 was waiting on lookup, the repeat returned 409, and J21 completed once with the expected result. |
+| FR-04 / CR-02, T4 transfer boundaries | A spare idle worker moves, a busy worker stays and the last worker stays. | W3 moved to A for a 3/1 split. W4 remained at B after completing its job while A still had work. In a separate busy-donor fixture W3 and W4 remained assigned to B while both had active jobs. |
+| Worker completion error | An absent result returns 400 and leaves the job available for a valid completion. | The request returned `invalid-result`. The worker remained busy with J2 until its valid completion. |
+| FR-05, event recording | Accepted jobs have ordered acceptance, start and completion events. Duplicate, invalid, capacity and transfer events remain distinguishable. | T1/T3 show the ordered lifecycle and T4 records the invalid attempt and transfer. Benchmark exports include timings and admission totals. A mixed-outcome reporting test with all counters together is deferred. |
 
-### Initial benchmark
+[Integration events](evidence/week6-integration.jsonl) · [Clean-checkout log](evidence/week6-ci.txt)
 
-Four fresh runs shared one Linux x86-64 machine (Intel Xeon Platinum 8573C), Python 3.12.16, four worker processes, and an eight-job limit per queue. Each run used 40 IDs scheduled 100 ms apart, alternating 100 and 100,000 integers. The driver timed the entire local POST including encoding, transfer and reply. Queue waiting time used the coordinator's monotonic acceptance and start events. Workers started afresh each run, so initial polling and process startup can affect waiting times. [Raw client timings, events and environment](evidence/benchmark.jsonl)
+The Section 7 lock and Sections 5–6 records support T1–T4. The controlled checks cover the transfer boundaries and concurrent admission separately. A combined test that observes invariants through an overlapping transfer and two submissions remains deferred.
 
-| Policy in run order | Mean admission time (ms) | Mean queue wait (ms) | Accepted / completed | Capacity rejections / missing replies | Idle transfers |
-|---|---:|---:|---|---|---:|
-| Fixed, run 1 | 13.526 | 4.167 | 40 / 40 | 0 / 0 | 0 |
-| Coordinated, run 2 | 13.360 | 5.741 | 40 / 40 | 0 / 0 | 39 |
-| Coordinated, run 3 | 12.082 | 5.913 | 40 / 40 | 0 / 0 | 40 |
-| Fixed, run 4 | 12.750 | 6.271 | 40 / 40 | 0 / 0 | 0 |
+### Final matched benchmark
 
-All 160 decisions arrived within 100 ms. The fixed runs bracketed the coordinated runs on mean queue wait. At this arrival rate both policies kept up, and 79 transfers across the coordinated runs produced no clear waiting-time benefit. These short runs compare the combined policy against fixed routing and fixed allocation. The proposed QT-01 evaluation uses 200 inputs in each of five runs per policy; that larger evaluation remains open.
+The same Linux x86-64 environment and Python 3.12.16 ran both policies with four workers and an eight-job waiting limit per service. Each fresh run scheduled 40 submissions at 100 ms intervals, alternating between 100 and 100,000 integers. Admission time includes JSON encoding, HTTP exchange and the reply. Queue wait is measured from acceptance to worker claim.
+
+| Run | Policy | Mean admission (ms) | Mean queue wait (ms) | Accepted / completed | Rejected / missing | Transfers |
+| :---- | :---- | ----: | ----: | :---- | :---- | ----: |
+| 1 | Fixed | 10.579 | 5.108 | 40 / 40 | 0 / 0 | 0 |
+| 2 | Coordinated | 10.838 | 3.943 | 40 / 40 | 0 / 0 | 40 |
+| 3 | Coordinated | 11.151 | 4.321 | 40 / 40 | 0 / 0 | 40 |
+| 4 | Fixed | 12.887 | 5.932 | 40 / 40 | 0 / 0 | 0 |
+
+All 160 jobs finished and all 160 admission decisions came back within 100 ms. Coordinated runs had lower mean queue waits in this sample, with 80 transfers across the two runs. The Week 5 sample showed overlapping queue waits between policies. These short localhost runs include worker startup and polling effects, and routing and reassignment change together. **Deferred:** QT-01's full five runs of 200 submissions per policy, the behavior under higher load, and a fixed-worker adaptive-routing comparison to isolate reassignment.
+
+[Week 6 raw timings and events](evidence/week6-benchmark.jsonl) · [Week 5 benchmark for comparison](evidence/benchmark.jsonl)
 
 ## 11 Operation, maintenance and future work
 
-| Risk | How to detect it | Maintenance or next action |
-| :---- | :---- | :---- |
-| Long and short jobs count equally in routing | Compare waits by list size alongside counts and worker transfers. | Keep workload inputs and policy settings with each report. Later add backlog-based routing with fixed workers to isolate reassignment. |
-| A changed handler bypasses the coordinator lock | T2 admits two jobs into one slot or a worker appears in two assignments. | Keep queue and assignment updates in coordinator operations. Repeat T2 and T4 whenever scheduling changes. |
-| Coordinator restart destroys live state | Client loses contact and the run has no completed export. | Use distinct run IDs and stop associated workers on a failed run. Revisit durable storage if restart recovery becomes a requirement. |
+### Startup, diagnosis and recovery
 
-**Startup and recovery.** Start the [check command](README.md) on localhost and look for the T1, T3 and T2 pass records. To reproduce the timings, run the benchmark from the same folder and save stdout to a new file. If an admission reply is lost, use the original ID in the current run and inspect its status. A duplicate POST returns 409. If the coordinator exits, end the run, stop any remaining child workers and restart the driver with a new output filename. Record interrupted trials separately. A prior run’s in-memory IDs cannot resolve jobs after restart.
+1. From the repository root with Python 3.12, run `python3 demo.py check`. The driver binds to a free loopback port, creates workers for the end-to-end checks and stops its child processes on exit. Use the [README](README.md) for the benchmark and admission commands.
+2. If a submitted job appears stalled, look up the original ID in the current run. A waiting job needs a worker claim. A running job has a claim but needs a matching completion. Use the integration or benchmark event records to locate the last completed operation. If a check exits with an assertion or timeout, keep the output and traceback and mark that run incomplete.
+3. If an acceptance reply is lost, look up the same ID and use that ID for any repeat within the run. If capacity was explicitly rejected, wait for space and use a fresh ID. If the coordinator exits, stop remaining workers, keep the partial output separately and start a new run. Prior in-memory records are unavailable after restart.
+
+### Likely change — routing by estimated work
+
+Count the total number of input integers for waiting and running work as a first estimate of remaining load. Keep the current count-based policy as a baseline. Admission would still enforce the same two queue limits.
+
+| Area | Effect of the change |
+| :---- | :---- |
+| Components | Change the coordinator's routing score. Worker computation and client result lookup can stay as implemented. |
+| Interfaces | Keep the current POST and GET fields. Label the new policy in benchmark output so results are comparable. |
+| Data | Retain list length with each job after claim removes the input list. Remove its weight from unfinished work when the job completes. |
+| Tests | Add a deterministic routing test with one large job versus several small jobs. Re-run T1–T4 and compare matched workloads with the same worker policy to isolate routing. |
+
+### Semester II milestones
+
+| Milestone | Dependency | Completion criterion |
+| :---- | :---- | :---- |
+| 1. Make the baseline repeatable under sustained load | Semester I driver and event schema | Run the full QT-01 workload for both policies, save raw outputs and report each run's timely response, queue wait and completed/rejected counts. |
+| 2. Separate routing from reassignment | Comparable baseline runs | Add a fixed-worker adaptive-routing policy and a list-length routing variant. Verify deterministic routing and queue/transfer invariants, then repeat the matched workload. |
+| 3. Validate across process hosts | Repeatable policies and a controlled network setup | Run a client, coordinator and workers across two controlled hosts and reproduce T1–T4. Document connection-loss behavior and keep deployment off public interfaces until workers are authenticated. |
+| 4. Review applicability and recovery needs | Measured results and input from an intended user or administrator | Record whether the workload reflects a real need, define which failures require recovery, and agree on completion criteria for any durable job records. |
+
+### Risks and responsible design
+
+| Risk | Response |
+| :---- | :---- |
+| Mixed job sizes or frequent transfers skew a short benchmark | Report both queue time and completions, use matched workloads and isolate changes before drawing a conclusion. |
+| Accidental exposure of trusted worker endpoints | Keep the prototype on loopback. Use controlled hosts and authenticated workers before considering deployment to other users. |
+| Research data could appear in logs or tests | Use synthetic inputs and export identifiers, outcomes and timing for shared evidence. Obtain consent before using workload traces from people. |
+| In-memory state is lost after a coordinator stop | End the interrupted run, keep partial evidence separately and record the recovery limit. Assess persistent state before handling jobs whose loss would matter. |
 
 ## 12 Revision history and references
 
 | Revision date | Change to my design | Reason and evidence |
 | :---- | :---- | :---- |
+| December 14, 2026 | Verified T4 and invalid requests, fixed malformed completion handling, refreshed CI and benchmark evidence, and added the continuation plan. | Sections 8–11 and the Week 6 evidence files. |
 | December 6, 2026 | Implemented the HTTP path and recorded T1, T2, T3, CI and benchmark evidence. | Week 5 results and limits appear in Sections 9–11. |
 | November 29, 2026 | Defined records, operation sequences, failure responses and planned tests T1–T4. | Assignment 4 traces the one-slot rule through admission, lookup and retry. |
 | November 20, 2026 | Selected the coordinated manager, defined its interfaces and ran the one-slot experiment | Week 2 feedback and Assignment 3\. Corrected the workflow link and grounded the user workflow in research computing documentation. |
@@ -438,14 +484,12 @@ All 160 decisions arrived within 100 ms. The fixed runs bracketed the coordinate
 
 ### Feedback responses
 
-No new instructor or peer feedback was received for Week 4. The earlier comparison and admission issues are revisited with measured evidence in Section 10. The target-user evidence question remains open.
-
 | Source and checkpoint | Issue | Revision | Status and remaining action |
 | :---- | :---- | :---- | :---- |
 | Instructor, Week 2 written feedback | Evidence for the target user's workflow was limited. | Section 1 cites Princeton's queue guidance and distinguishes documented waiting from the local experiment. | Partial. A specific researcher's need for this coordinator still requires direct evidence. |
-| Instructor, Week 2 comparison feedback | Routing and allocation change together. | Sections 3 and 10 limit conclusions to the combined policy and define the common workload and measures. | Addressed for this comparison. A third fixed-worker run could isolate the effect of worker movement. |
+| Instructor, Week 2 comparison feedback | Routing and allocation change together. | Sections 3 and 10 limit conclusions to the combined policy and define the common workload and measures. | Addressed for this comparison. Section 11 schedules an adaptive-routing variant with fixed workers to isolate the effect of reassignment. |
 | Instructor, Week 2 document feedback | Broken diagram reference, inline export and incorrect filename. | The evolving document uses DESIGN.md and relative links to the figures beside DESIGN.md. | Addressed in the document and repository layout. |
-| Instructor, Week 2 presentation feedback | Show where the last slot and worker assignments are recorded and test atomic admission. | Sections 4, 6 and 7 identify the owner and trace the operation. Section 9 records the in-process check. | Admission mechanism checked. Section 10 records the client-level overlap and lost-reply results. |
+| Instructor, Week 2 presentation feedback | Show where the last slot and worker assignments are recorded and test atomic admission. | Sections 4, 6 and 7 identify the owner and trace the operation. Section 9 records the in-process check. | Admission mechanism checked. Section 10 records the client-level overlap, lost-reply and worker-transfer checks. |
 
 ### References
 
