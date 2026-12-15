@@ -85,7 +85,10 @@ class Coordinator:
         jid = body.get("job_id")
         if self.busy[w] is None or self.busy[w] != jid:
             return 409, {"error": "assignment-mismatch"}
-        self.jobs[jid].update(status="completed", result=body["result"])
+        result = body.get("result")
+        if not isinstance(result, dict):
+            return 400, {"error": "invalid-result"}
+        self.jobs[jid].update(status="completed", result=result)
         self.busy[w] = None
         self.record("complete", job_id=jid, worker=w, service=service)
         self.transfer()
