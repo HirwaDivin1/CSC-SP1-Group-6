@@ -1,4 +1,4 @@
-"""Run the Week 5 HTTP demonstration and initial matched benchmark."""
+"""Run the HTTP demonstration, integration checks and matched benchmark."""
 import argparse
 import json
 import multiprocessing as mp
@@ -98,7 +98,50 @@ def checks():
             replies = list(pool.map(submit, ["J21", "J22"]))
         sizes = {s: len(q) for s, q in state.queues.items()}
         assert sorted(r[0] for r in replies) == [202, 429] and sizes == {"A": 8, "B": 8}
+        accepted = next(reply[1]["job_id"] for reply in replies if reply[0] == 202)
+        rejected = next(reply[1]["job_id"] for reply in replies if reply[0] == 429)
+        queued = [jid for queue in state.queues.values() for jid in queue]
+        assert queued.count(accepted) == 1 and rejected not in queued
         emit(passed="T2", replies=replies, final_queues=sizes)
+
+    with run("coordinated") as (port, state, _):
+        assert request(port, "/jobs", dict(job_id="J1", values=[]))[0] == 400
+        assert not any(state.queues.values())
+        assert request(port, "/jobs/J1")[0] == 404
+        assert request(port, "/jobs", dict(job_id="J1", values=[1]))[0] == 202
+        assert state.assignment == {"W1": "A", "W2": "A", "W3": "A", "W4": "B"}
+        assert state.busy["W4"] is None
+        assert request(port, "/jobs", dict(job_id="J2", values=[2]))[0] == 202
+        assert request(port, "/claim", dict(worker="W4"))[1]["job_id"] == "J2"
+        malformed = request(port, "/complete", dict(worker="W4", job_id="J2"))
+        assert malformed == (400, {"error": "invalid-result"})
+        assert state.busy["W4"] == "J2" and state.jobs["J2"]["status"] == "running"
+        emit(passed="Malformed completion preserves running job", reply=malformed)
+        assert request(port, "/complete", dict(worker="W4", job_id="J2",
+                       result=dict(count=1, sum=2, mean=2)))[0] == 200
+        assert state.busy["W4"] is None
+        assert len(state.queues["A"]) == 1 and not state.queues["B"]
+        assert state.assignment["W4"] == "B"
+        assert sum(e["event"] == "transfer" for e in state.events) == 1
+        emit(passed="FR-01 invalid input", http_status=400, queued=False, id_reusable=True)
+        emit(passed="T4 idle transfer and last-worker retention",
+             assignments=state.assignment, events=state.events)
+
+    with run("fixed") as (port, state, _):
+        # Build the busy-donor fixture without automatic transfers during setup.
+        for jid in ("A1", "B1", "A2", "B2"):
+            assert request(port, "/jobs", dict(job_id=jid, values=[1]))[0] == 202
+        for name, jid in (("W3", "B1"), ("W4", "B2")):
+            assert request(port, "/claim", dict(worker=name))[1]["job_id"] == jid
+        assert not state.queues["B"] and len(state.queues["A"]) == 2
+        with state.lock:
+            state.policy = "coordinated"
+        assert request(port, "/jobs", dict(job_id="A3", values=[1]))[1]["service"] == "A"
+        assert state.assignment == {"W1": "A", "W2": "A", "W3": "B", "W4": "B"}
+        assert state.busy["W3"] == "B1" and state.busy["W4"] == "B2"
+        assert not any(e["event"] == "transfer" for e in state.events)
+        emit(passed="T4 busy-worker retention", assignments=state.assignment,
+             busy=state.busy, events=state.events)
 
 
 def benchmark():
