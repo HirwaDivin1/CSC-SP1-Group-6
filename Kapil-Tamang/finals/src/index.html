@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B05 | Final Prototype Demonstration</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;color:#eaf1fa;background:#07111d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 460px at 85% 0%,#163551 0%,transparent 90%),#07111d}
+main{max-width:1420px;margin:auto;padding:30px 35px 50px}
+.header{display:flex;justify-content:space-between;align-items:start;margin-bottom:20px;gap:15px}
+.eyebrow{color:#72bfce;letter-spacing:2.2px;font-weight:700;font-size:12px;margin:0 0 8px}
+h1{font-size:35px;line-height:1.13;letter-spacing:-.7px;margin:0 0 10px}
+.sub{color:#aabbd0;font-size:15px;margin:0;max-width:900px;line-height:1.4}
+.topbadge{background:#123447;color:#bcf4ef;border:1px solid #286070;border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;white-space:nowrap}
+.layout{display:grid;grid-template-columns:1.1fr .9fr;gap:20px}.panel{background:#0e1e2e;border:1px solid #243e55;border-radius:16px;padding:21px;box-shadow:0 16px 40px #0002}
+.sectiontitle{font-size:17px;font-weight:750;margin:0 0 14px}
+.docline{padding:12px 14px;border-radius:10px;background:#17283a;border:1px solid #2b475e;color:#d5e5f8;font-size:13px;line-height:1.6;margin:16px 0}
+.docline code,.meta{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#a5ddef;font-size:12px}
+.diagram{display:grid;grid-template-columns:1fr 38px 1fr 38px 1fr;align-items:center;gap:3px;margin-top:15px}
+.node{border:1px solid #39576d;border-radius:13px;min-height:92px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#152a3b;padding:13px 9px}
+.node strong{font-size:14px}.node span{color:#a8bfd5;font-size:12px;margin-top:6px}
+.arrow{text-align:center;color:#58becb;font-size:28px}
+.nodes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.storage{border:1px solid #37546a;border-radius:13px;padding:17px;background:#14263a;min-height:103px}
+.storage .label{font-size:17px;font-weight:800}.storage .desc{font-size:12px;color:#a6b9ce;margin-top:5px}
+.status{display:inline-block;background:#34495e;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800;margin-top:10px}
+.status.ok{background:#194d42;color:#b7f7d5}.status.bad{background:#5a282d;color:#ffd3d3}.status.wait{background:#5a4930;color:#ffe8a0}
+.note{font-size:12px;color:#abc2d7;line-height:1.55}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+button.step{min-height:104px;padding:15px;text-align:left;border:1px solid #38536d;background:linear-gradient(135deg,#1c344a,#16283b);color:white;border-radius:12px;cursor:pointer;transition:.12s}
+button.step:hover{border-color:#64c5d1;transform:translateY(-1px)}button.step:disabled{opacity:.4;cursor:default;transform:none}
+button.step .num{color:#7ecbd7;font-size:12px;font-weight:800;display:block;margin-bottom:10px}
+button.step strong{display:block;font-size:14px;line-height:1.28}button.step small{display:block;font-size:12px;color:#aec0d0;margin-top:6px}
+button.step.complete{border-color:#247b62}button.step.current{border-color:#6bd8d5;box-shadow:0 0 0 1px #6bd8d5 inset}
+.output{background:#07121e;border:1px solid #29445d;border-radius:11px;padding:15px;min-height:112px;margin:14px 0}
+.outputlabel{font-size:12px;font-weight:800;color:#7cccd9;letter-spacing:1px}.output strong{display:block;font-size:19px;margin:10px 0 5px}.output p{font-size:13px;color:#c2d7e9;margin:0;line-height:1.5}
+.log{height:230px;overflow:auto;background:#081420;border-radius:10px;border:1px solid #264259;padding:10px;font-family:ui-monospace,SFMono-Regular,monospace;font-size:12px;line-height:1.8}
+.logentry{padding:7px 9px;border-bottom:1px solid #1b2d3f}.logentry:last-child{border-bottom:0}.logentry.ok{color:#a7e9c5}.logentry.bad{color:#f3adad}.logentry .detail{color:#a8c1d5;font-size:11px}
+.footer{display:flex;justify-content:space-between;margin-top:22px;gap:15px;align-items:center;color:#9badc1;font-size:12px}
+.footer button{border:1px solid #3a6681;border-radius:10px;background:#102b42;color:#daf6fb;padding:10px 13px;cursor:pointer;font-weight:700}
+@media(max-width:1050px){.layout{grid-template-columns:1fr}.controls{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:680px){main{padding:22px 14px}.controls{grid-template-columns:repeat(2,1fr)}.header{flex-direction:column}h1{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="header">
+   <div><p class="eyebrow">CSC 59866 · SENIOR PROJECT I · B05</p>
+    <h1>Document Storage & Failure Recovery</h1>
+    <p class="sub">Live local HTTP prototype: upload an exact document version, reject an incomplete replica, and recover using a verified backup.</p>
+   </div><div class="topbadge">LIVE LOCAL SIMULATION</div>
+  </div>
+  <div class="layout">
+   <section class="panel">
+    <h2 class="sectiontitle">System architecture & saved state</h2>
+    <div class="diagram">
+      <div class="node"><strong>Authorized client</strong><span>Demo bearer token</span></div><div class="arrow">→</div>
+      <div class="node"><strong>Document Access Service</strong><span>Python HTTP API</span></div><div class="arrow">↔</div>
+      <div class="node"><strong>Metadata</strong><span>SQLite</span></div>
+    </div>
+    <div class="docline">
+      <div>Case: <code id="caseid"></code></div>
+      <div>Document: <code>DOC-104-01</code> · Requested version: <code>2</code></div>
+      <div>Input: <code>fictional-report.pdf</code> · <code id="bytes">loading...</code> · SHA-256 checked</div>
+    </div>
+    <div class="nodes">
+      <div class="storage"><div class="label">Storage Node A</div><div class="desc">Primary local folder</div><div class="status ok" id="a-status">ONLINE</div></div>
+      <div class="storage"><div class="label">Storage Node B</div><div class="desc">Replica local folder</div><div class="status" id="b-status">NOT YET STORED</div></div>
+    </div>
+    <p class="note">The two nodes are separate <strong>folders</strong> on one computer, not independent physical servers. A failure is deliberately simulated; integrity and HTTP response codes are real outcomes of this local program.</p>
+    <div class="output"><div class="outputlabel">LATEST OBSERVED OUTCOME</div><strong id="outcome">Ready for first upload</strong><p id="explanation">Use the buttons on the right in order to demonstrate the complete workflow.</p></div>
+    <h2 class="sectiontitle">Actual API event log</h2><div id="events" class="log" aria-live="polite"><div class="logentry">System ready. No requests sent yet.</div></div>
+   </section>
+   <section class="panel">
+    <h2 class="sectiontitle">Live demonstration · click in order</h2>
+    <div class="controls">
+      <button class="step current" id="s0" onclick="act(0)"><span class="num">STEP 01</span><strong>Upload PDF to A</strong><small>Expect HTTP 201</small></button>
+      <button class="step" id="s1" onclick="act(1)"><span class="num">STEP 02</span><strong>Retrieve from A</strong><small>Expect HTTP 200 + hash match</small></button>
+      <button class="step" id="s2" onclick="act(2)"><span class="num">STEP 03</span><strong>Interrupt replication</strong><small>Node B should be INVALID</small></button>
+      <button class="step" id="s3" onclick="act(3)"><span class="num">STEP 04</span><strong>Disable Node A</strong><small>Simulate primary outage</small></button>
+      <button class="step" id="s4" onclick="act(4)"><span class="num">STEP 05</span><strong>Try unsafe fallback</strong><small>Expect HTTP 503, no PDF</small></button>
+      <button class="step" id="s5" onclick="act(5)"><span class="num">STEP 06</span><strong>Restore Node A</strong><small>Allow recovery</small></button>
+      <button class="step" id="s6" onclick="act(6)"><span class="num">STEP 07</span><strong>Retry replication</strong><small>Node B becomes VERIFIED</small></button>
+      <button class="step" id="s7" onclick="act(7)"><span class="num">STEP 08</span><strong>Disable Node A again</strong><small>Test verified failover</small></button>
+      <button class="step" id="s8" onclick="act(8)"><span class="num">STEP 09</span><strong>Retrieve from B</strong><small>Expect HTTP 200 + hash match</small></button>
+    </div>
+    <div class="footer"><span>Running on <strong>127.0.0.1</strong> · synthetic data only</span><button type="button" onclick="newDemo()">New demonstration</button></div>
+    <p class="note">On a new demonstration, a unique fictional case ID is selected. Existing files are not overwritten. This UI uses the same API tested in Assignment 6.</p>
+   </section>
+  </div>
+</main>
+<script>
+'use strict';
+const TOKEN='Bearer demo-prosecutor';
+const caseId='LADA-DEMO-104-'+String(Date.now()).slice(-6);
+const docId='DOC-104-01';
+const key=`/cases/${caseId}/documents/${docId}/versions/2`;
+const baseHeaders={Authorization:TOKEN};
+let expectedHash=null, next=0, busy=false, pdfData=null;
+const el=id=>document.getElementById(id);
+el('caseid').textContent=caseId;
+function hex(bytes){return Array.from(new Uint8Array(bytes), x=>x.toString(16).padStart(2,'0')).join('');}
+async function sha(buffer){return hex(await crypto.subtle.digest('SHA-256',buffer));}
+async function call(method,path,data){
+ const r=await fetch(path,{method,headers:{...baseHeaders,...(data?{'Content-Type':'application/pdf'}:{})},body:data||undefined,cache:'no-store'});
+ const media=r.headers.get('Content-Type')||'';
+ const body=media.includes('application/pdf')?await r.arrayBuffer():await r.json();
+ return {code:r.status,source:r.headers.get('X-Storage-Node'),body};
+}
+function log(message,detail,kind='ok'){
+ const div=document.createElement('div');div.className='logentry '+kind;
+ const top=document.createElement('div');top.textContent=message;
+ const bottom=document.createElement('div');bottom.className='detail';bottom.textContent=detail||'';
+ div.append(top,bottom);el('events').prepend(div);
+}
+function outcome(headline,text){el('outcome').textContent=headline;el('explanation').textContent=text;}
+function nodeStatus(id,value,kind){const e=el(id);e.textContent=value;e.className='status '+kind;}
+async function updateState(){
+ const r=await call('GET','/admin/state'+key);
+ const s=r.body;
+ nodeStatus('a-status',s.node_a_up===false?'UNAVAILABLE':'ONLINE',s.node_a_up===false?'bad':'ok');
+ if(!s.exists){nodeStatus('b-status','NOT YET STORED','');return;}
+ let name=s.node_b_state||'NOT STORED';
+ if(s.partial_files?.length)name+=` · ${s.partial_files[0].bytes.toLocaleString()} partial bytes`;
+ nodeStatus('b-status',name,s.node_b_state==='VERIFIED'?'ok':s.node_b_state==='INVALID'?'bad':'wait');
+}
+async function newDemo(){
+ try{await call('POST','/admin/node-a?up=1');}catch(e){console.warn(e);}
+ location.reload();
+}
+async function act(i){
+ if(busy||i!==next)return; busy=true;
+ const b=el('s'+i);b.disabled=true;
+ try {
+  let r,match,detail;
+  if(i===0){
+   if(!pdfData){pdfData=await (await fetch('/sample/fictional-report.pdf')).arrayBuffer();expectedHash=await sha(pdfData);el('bytes').textContent=pdfData.byteLength.toLocaleString()+' bytes';}
+   r=await call('PUT',key,pdfData);
+   if(r.code!==201&&r.code!==200)throw Error(JSON.stringify(r.body));
+   match=(r.body.sha256===expectedHash);
+   if(!match)throw Error('checksum mismatch on upload');
+   log('PUT document/version → HTTP '+r.code,`Stored in Node A · SHA-256 ${expectedHash.slice(0,20)}...`);
+   outcome(`HTTP ${r.code} · Uploaded`,`Primary copy saved and SQLite metadata recorded. Version 2 is immutable.`);
+  }else if(i===1||i===4||i===8){
+   r=await call('GET',key);
+   if(i===4){
+    if(r.code!==503||r.body.error!=='VERIFIED_COPY_UNAVAILABLE')throw Error('Unexpected response '+JSON.stringify(r));
+    log('GET while Node A down → HTTP 503','VERIFIED_COPY_UNAVAILABLE · No unverified bytes returned','bad');
+    outcome('HTTP 503 · Safe rejection','The incomplete replica is INVALID. Returning no PDF is the correct result.');
+   }else{
+    if(r.code!==200)throw Error('GET '+r.code+' '+JSON.stringify(r.body));
+    const expectedSource=i===1?'A':'B';
+    match=await sha(r.body)===expectedHash;
+    if(!match||r.source!==expectedSource)throw Error('Wrong source or SHA-256 mismatch');
+    log(`GET document → HTTP 200 from Node ${r.source}`,`${r.body.byteLength.toLocaleString()} bytes · SHA-256 MATCH`);
+    outcome(`HTTP 200 · Retrieved from Node ${r.source}`,`Correct document/version, complete bytes, SHA-256 checksum verified.`);
+   }
+  }else if(i===2||i===6){
+   const partial=i===2;
+   r=await call('POST','/admin/replicate'+key+(partial?'?interrupt=1':''));
+   if(partial){
+    if(r.code!==503||r.body.error!=='TRANSFER_INTERRUPTED')throw Error(JSON.stringify(r));
+    log('POST replica transfer → HTTP 503',`Forced interruption · ${r.body.partial_bytes.toLocaleString()} partial bytes · B INVALID`,'bad');
+    outcome('HTTP 503 · Transfer interrupted','Node B has only half the file. It is not eligible for failover.');
+   }else{
+    if(r.code!==200||r.body.result!=='VERIFIED'||r.body.sha256!==expectedHash)throw Error(JSON.stringify(r));
+    log('POST replica retry → HTTP 200','Complete copy verified using SHA-256 · B VERIFIED');
+    outcome('HTTP 200 · Replica VERIFIED','A complete matching version 2 now exists on Node B.');
+   }
+  }else if(i===3||i===5||i===7){
+   const up=i===5?1:0;
+   r=await call('POST','/admin/node-a?up='+up);
+   if(r.code!==200||r.body.node_a_up!==(up===1))throw Error(JSON.stringify(r));
+   log('POST node-a?up='+up+' → HTTP 200',up?'Node A restored':'Node A marked unavailable (simulated)');
+   outcome(up?'Node A restored':'Node A unavailable',up?'Primary node can be used again.':'The next document GET cannot use Node A.');
+  }
+  b.classList.remove('current');b.classList.add('complete');
+  next++;if(next<9)el('s'+next).classList.add('current');
+  else outcome('DEMO COMPLETE · PASS','Correct A retrieval → blocked partial B → recovered verified B retrieval.');
+  await updateState();
+ }catch(e){log('ERROR',String(e),'bad');outcome('Unexpected result',String(e));b.disabled=false;}
+ finally{busy=false;}
+}
+(async()=>{try{
+ const r=await fetch('/sample/fictional-report.pdf');const bytes=await r.arrayBuffer();
+ el('bytes').textContent=bytes.byteLength.toLocaleString()+' bytes';
+ await updateState();
+ }catch(e){log('Setup error',String(e),'bad')}
+})();
+</script>
+</body>
+</html>
