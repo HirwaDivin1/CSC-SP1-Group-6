@@ -1,0 +1,14 @@
+upload 201 - {'bytes': 1048576, 'result': 'CREATED', 'sha256': '226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e'}
+normal_get 200 A {}
+interrupt_replication 503 - {'error': 'TRANSFER_INTERRUPTED', 'partial_bytes': 524288, 'replica_state': 'INVALID'}
+saved_state_after_interrupt 200 - {'exists': True, 'node_a_state': 'VERIFIED', 'node_a_up': True, 'node_b_state': 'INVALID', 'partial_files': [{'bytes': 524288, 'name': '.cb409f12a99c45d6ae977a740f94505c.part'}], 'sha256': '226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e', 'size_bytes': 1048576}
+node_a_down 200 - {'node_a_up': False}
+adverse_get_no_verified_replica 503 - {'error': 'VERIFIED_COPY_UNAVAILABLE'}
+node_a_restore 200 - {'node_a_up': True}
+retry_replication 200 - {'bytes': 1048576, 'result': 'VERIFIED', 'sha256': '226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e'}
+saved_state_after_retry 200 - {'exists': True, 'node_a_state': 'VERIFIED', 'node_a_up': True, 'node_b_state': 'VERIFIED', 'partial_files': [], 'sha256': '226a97085d89aa6d847dbf299085cdf2c676a4cec597d7d79b0299f57e56c83e', 'size_bytes': 1048576}
+node_a_down_again 200 - {'node_a_up': False}
+recovered_get_from_b 200 B {}
+PASS: normal, interrupted and recovered retrieval matched expectations
+Evidence: evidence/tests/demonstration.json
+

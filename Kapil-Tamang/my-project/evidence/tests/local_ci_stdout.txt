@@ -1,0 +1,14 @@
+test_access_control_and_bad_version (test_b05.B05Tests.test_access_control_and_bad_version) ... ok
+test_corrupted_replica_never_served (test_b05.B05Tests.test_corrupted_replica_never_served) ... ok
+test_duplicate_upload_and_conflict (test_b05.B05Tests.test_duplicate_upload_and_conflict) ... ok
+test_interrupted_replication_reject_then_retry (test_b05.B05Tests.test_interrupted_replication_reject_then_retry) ... ok
+test_normal_upload_retrieval_and_sha256 (test_b05.B05Tests.test_normal_upload_retrieval_and_sha256) ... ok
+test_replication_missing_primary_returns_http_503 (test_b05.B05Tests.test_replication_missing_primary_returns_http_503) ... ok
+test_restart_promotes_complete_copying_replica (test_b05.B05Tests.test_restart_promotes_complete_copying_replica) ... ok
+test_restart_rejects_incomplete_copying_replica (test_b05.B05Tests.test_restart_rejects_incomplete_copying_replica) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 5.346s
+
+OK
+

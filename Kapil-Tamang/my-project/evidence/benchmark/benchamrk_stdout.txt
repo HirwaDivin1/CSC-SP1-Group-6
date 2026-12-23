@@ -1,0 +1,47 @@
+{
+  "baseline_normal": {
+    "count": 20,
+    "successful_correct": 20,
+    "meets_target": 20,
+    "target_ms": 2000,
+    "median_success_ms": 2.909,
+    "max_success_ms": 6.061,
+    "failures": 0
+  },
+  "replicated_normal": {
+    "count": 20,
+    "successful_correct": 20,
+    "meets_target": 20,
+    "target_ms": 2000,
+    "median_success_ms": 2.75,
+    "max_success_ms": 6.69,
+    "failures": 0
+  },
+  "baseline_node_a_unavailable": {
+    "count": 20,
+    "successful_correct": 0,
+    "meets_target": 0,
+    "target_ms": 5000,
+    "median_success_ms": null,
+    "max_success_ms": null,
+    "failures": 20
+  },
+  "replicated_node_a_unavailable": {
+    "count": 20,
+    "successful_correct": 20,
+    "meets_target": 20,
+    "target_ms": 5000,
+    "median_success_ms": 2.859,
+    "max_success_ms": 4.015,
+    "failures": 0
+  },
+  "replication_one_trial": {
+    "status": 200,
+    "elapsed_ms": 15.175,
+    "success_http": true,
+    "scope": "one HTTP-triggered local file copy with checksum verification, not 20-replication QT-02 acceptance"
+  }
+}
+PASS: baseline and replicated scenarios produced expected correctness outcomes
+Evidence: evidence/benchmark/benchmark.json
+
