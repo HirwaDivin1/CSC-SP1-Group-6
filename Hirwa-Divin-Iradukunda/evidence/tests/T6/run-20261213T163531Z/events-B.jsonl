@@ -1,0 +1,2 @@
+{"time": "2026-12-13T16:35:34.683Z", "event": "start", "sender": null, "campus": "B", "address": null, "outcome": null, "k": 2, "expiry_seconds": 86400.0}
+{"time": "2026-12-13T16:35:53.848Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.89", "outcome": "counted", "current_reports": 1}

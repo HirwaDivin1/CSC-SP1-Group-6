@@ -1,0 +1,1 @@
+2026-12-13T16:33:12.461Z sent={"campus": "B", "address": "203.0.113.82", "banned_at": "2026-12-13T16:33:12.445Z"} status=200 reply={"outcome": "counted", "current_reports": 1, "k": 2} seconds=0.016

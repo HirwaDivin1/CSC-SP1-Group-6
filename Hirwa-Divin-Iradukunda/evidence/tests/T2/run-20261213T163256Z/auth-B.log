@@ -1,0 +1,12 @@
+2026-12-13T16:32:58.603886+00:00 campus-b sshd[11]: Server listening on 0.0.0.0 port 22.
+2026-12-13T16:32:58.603964+00:00 campus-b sshd[11]: Server listening on :: port 22.
+2026-12-13T16:33:05.078956+00:00 campus-b useradd[75]: new group: name=labuser, GID=1000
+2026-12-13T16:33:05.079045+00:00 campus-b useradd[75]: new user: name=labuser, UID=1000, GID=1000, home=/home/labuser, shell=/bin/sh, from=none
+2026-12-13T16:33:05.222210+00:00 campus-b chpasswd[83]: pam_unix(chpasswd:chauthtok): password changed for labuser
+2026-12-13T16:33:05.588742+00:00 campus-b sshd[86]: Accepted password for labuser from 198.51.100.20 port 58371 ssh2
+2026-12-13T16:33:05.590088+00:00 campus-b sshd[86]: pam_unix(sshd:session): session opened for user labuser(uid=1000) by (uid=0)
+2026-12-13T16:33:05.594596+00:00 campus-b sshd[86]: pam_env(sshd:session): deprecated reading of user environment enabled
+2026-12-13T16:33:05.594610+00:00 campus-b sshd[86]: pam_env(sshd:session): Unable to open env file: /etc/default/locale: No such file or directory
+2026-12-13T16:33:05.639722+00:00 campus-b sshd[93]: Received disconnect from 198.51.100.20 port 58371:11: disconnected by user
+2026-12-13T16:33:05.639901+00:00 campus-b sshd[93]: Disconnected from user labuser 198.51.100.20 port 58371
+2026-12-13T16:33:05.640193+00:00 campus-b sshd[86]: pam_unix(sshd:session): session closed for user labuser

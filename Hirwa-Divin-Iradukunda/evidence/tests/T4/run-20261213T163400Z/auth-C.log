@@ -1,0 +1,7 @@
+2026-12-13T16:34:04.424174+00:00 campus-c sshd[11]: Server listening on 0.0.0.0 port 22.
+2026-12-13T16:34:04.424280+00:00 campus-c sshd[11]: Server listening on :: port 22.
+2026-12-13T16:35:24.860789+00:00 campus-c sshd[410]: Invalid user test from 203.0.113.70 port 56105
+2026-12-13T16:35:24.868478+00:00 campus-c sshd[410]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:35:24.868547+00:00 campus-c sshd[410]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.70 
+2026-12-13T16:35:27.081956+00:00 campus-c sshd[410]: Failed password for invalid user test from 203.0.113.70 port 56105 ssh2
+2026-12-13T16:35:27.096608+00:00 campus-c sshd[410]: Connection closed by invalid user test 203.0.113.70 port 56105 [preauth]

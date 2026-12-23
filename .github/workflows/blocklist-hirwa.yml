@@ -1,0 +1,33 @@
+# CI for Hirwa-Divin-Iradukunda's distributed SSH blocklist (CSC 59866).
+# Runs only for pushes to that branch that change that folder or this file.
+name: blocklist-hirwa
+on:
+  push:
+    branches: [Hirwa-Divin-Iradukunda]
+    paths: ["Hirwa-Divin-Iradukunda/**", ".github/workflows/blocklist-hirwa.yml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Hirwa-Divin-Iradukunda
+    steps:
+      - uses: actions/checkout@v4
+      - name: Local simulation (three nodes, stand-in fail2ban)
+        timeout-minutes: 3
+        run: python3 lab/sim/run_sim.py
+      - name: T1 normal path in containers (fail2ban, SSH, three nodes)
+        timeout-minutes: 10
+        env:
+          EVIDENCE_ROOT: ${{ runner.temp }}/evidence/T1
+        run: bash lab/run_t1.sh
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blocklist-evidence-${{ github.sha }}
+          path: ${{ runner.temp }}/evidence
+          if-no-files-found: warn

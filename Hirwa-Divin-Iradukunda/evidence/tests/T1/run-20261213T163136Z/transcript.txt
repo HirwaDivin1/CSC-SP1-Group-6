@@ -1,0 +1,43 @@
+
+=== Run 20261213T163136Z started 2026-12-13T16:31:36.558Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Step 1: failed logins from 203.0.113.7 at A until fail2ban at A bans it (2026-12-13T16:31:41.899Z) ===
+attempts that reached A's password check: 3
+PASS  A's fail2ban banned 203.0.113.7 locally
+
+=== Step 1 result: B and C saved A's report ===
+{"time": "2026-12-13T16:31:59.521Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:31:59.526Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+PASS  B replied counted to A's report
+PASS  C replied counted to A's report
+PASS  no shared ban at C after one campus
+
+=== Step 2: failed logins from 203.0.113.7 at B until fail2ban at B bans it (2026-12-13T16:32:04.625Z) ===
+attempts that reached B's password check: 3
+PASS  B's fail2ban banned 203.0.113.7 locally
+
+=== Step 2 result at C (2026-12-13T16:32:23.739Z) ===
+{"time": "2026-12-13T16:31:59.526Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-13T16:32:22.007Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.7", "outcome": null}
+{"time": "2026-12-13T16:32:22.023Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "current_reports": 2}
+PASS  C logged banned for B's report
+PASS  C's shared jail lists 203.0.113.7
+SSH attempt from 203.0.113.7 to C: refused
+PASS  C refused 203.0.113.7 before it tried C (connection refused)
+lines in C's SSH log from 203.0.113.7: 0
+PASS  C's SSH server never saw a login attempt from 203.0.113.7
+
+=== Step 3: C's list command (F3) ===
+address          state         changed_at                campuses
+203.0.113.7      applied       2026-12-13T16:32:22.007Z  A,B
+PASS  C's list shows 203.0.113.7 with A and B, applied
+PASS  A and B received no report from C for 203.0.113.7
+
+=== T1 finished 2026-12-13T16:32:26.379Z: 0 failed checks ===
