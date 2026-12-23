@@ -1,0 +1,6 @@
+{"time": "2026-12-07T01:44:02.175Z", "event": "start", "sender": null, "campus": "B", "address": null, "outcome": null, "k": 2, "expiry_seconds": 86400.0}
+{"time": "2026-12-07T01:44:18.487Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+{"time": "2026-12-07T01:44:44.542Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.7", "outcome": null}
+{"time": "2026-12-07T01:44:44.556Z", "event": "local_ban", "sender": "127.0.0.1", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "current_reports": 2}
+{"time": "2026-12-07T01:44:44.770Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "to": "C", "attempt": 1}
+{"time": "2026-12-07T01:44:44.914Z", "event": "send", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "to": "A", "attempt": 1}

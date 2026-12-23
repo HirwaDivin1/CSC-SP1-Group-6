@@ -1,0 +1,39 @@
+
+=== Run 20261213T163531Z started 2026-12-13T16:35:31.046Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Before: an existing local ban at A, every node running (2026-12-13T16:35:37.145Z) ===
+attempts that reached A's password check for 203.0.113.89: 3
+PASS  A's fail2ban banned 203.0.113.89
+
+=== Part (a): stop the nodes at B and C (2026-12-13T16:35:56.136Z) ===
+PASS  B's node is stopped
+PASS  C's node is stopped
+attempts that reached A's password check for 203.0.113.90: 3
+PASS  A's fail2ban banned 203.0.113.90
+PASS  within fail2ban's usual threshold: at most maxretry = 5 attempts (3; 3 with every node running)
+PASS  A's existing ban of 203.0.113.89 remains
+waiting for A's sender to give up (4 attempts, about 14 s)
+{"time": "2026-12-13T16:36:27.863Z", "event": "send", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.90", "outcome": "lost", "to": "B", "attempt": 4}
+{"time": "2026-12-13T16:36:27.864Z", "event": "send", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.90", "outcome": "lost", "to": "C", "attempt": 4}
+PASS  A logged lost for B after 4 attempts
+PASS  A logged lost for C after 4 attempts
+
+=== Part (b): also stop A's node (2026-12-13T16:36:28.470Z) ===
+PASS  A's node is stopped
+attempts that reached A's password check for 203.0.113.91: 3
+PASS  A's fail2ban still banned 203.0.113.91
+PASS  within the usual threshold: at most 5 attempts (3)
+PASS  A's existing ban of 203.0.113.89 remains
+PASS  A's ban of 203.0.113.90 remains
+hook with A's node stopped: exit status 0 after 0.065 s
+PASS  the hook exits within 2 s (0.065 s)
+PASS  fail2ban at A logged no error running the hook
+
+=== T6 finished 2026-12-13T16:36:53.384Z: 0 failed checks ===

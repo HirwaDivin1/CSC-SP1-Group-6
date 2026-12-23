@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/opt/blocklist/node/blocklist_list.py", line 14, in <module>
+    db = sqlite3.connect(f"file:{a.db}?mode=ro", uri=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: unable to open database file

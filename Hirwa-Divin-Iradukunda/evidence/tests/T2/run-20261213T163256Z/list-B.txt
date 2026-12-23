@@ -1,0 +1,5 @@
+address          state         changed_at                campuses
+(no shared bans)
+
+address          campus  source banned_at                 received_at
+198.51.100.20    C       peer   2026-12-13T16:33:03.628Z  2026-12-13T16:33:03.205Z

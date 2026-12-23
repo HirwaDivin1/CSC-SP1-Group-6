@@ -1,0 +1,17 @@
+Stall before and after the reply-first fix (python3 analyze_stall.py <run>/kofn)
+
+== bench/run-20261207T014507Z
+n = 20 addresses, seconds
+B hook -> B local_ban logged   median 2.066  min 2.054  max 2.166
+B local_ban logged -> C ban    median 0.137  min 0.131  max 0.312
+B hook -> C ban                median 2.213  min 2.189  max 2.386
+A hook -> A local_ban logged   median 0.060  min 0.016  max 0.172
+BrokenPipeError lines in B's node.err: 20
+
+== bench/run-20261213T164127Z
+n = 20 addresses, seconds
+B hook -> B local_ban logged   median 0.150  min 0.113  max 0.221
+B local_ban logged -> C ban    median 0.120  min 0.058  max 0.183
+B hook -> C ban                median 0.273  min 0.210  max 0.392
+A hook -> A local_ban logged   median 0.016  min 0.013  max 0.106
+BrokenPipeError lines in B's node.err: 0

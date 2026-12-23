@@ -1,0 +1,6 @@
+baseline: 20 addresses; attempts reaching C's password check per address: mean 3.00, min 3, max 3, total 60
+  outcome at C: {'local_ban': 20}
+kofn: 20 addresses; attempts reaching C's password check per address: mean 0.00, min 0, max 0, total 0
+  outcome at C: {'shared_ban': 20}
+  B local_ban -> C ban: n=20, median 0.137 s, max 0.312 s, min 0.131 s
+  addresses without a measured B->C time (unsuccessful): 0

@@ -1,0 +1,10 @@
+[]
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed:	3
+|  |- Total failed:	18
+|  `- File list:	/var/log/auth.log
+`- Actions
+   |- Currently banned:	3
+   |- Total banned:	3
+   `- Banned IP list:	203.0.113.89 203.0.113.90 203.0.113.91

@@ -1,0 +1,16 @@
+2026-12-13T16:31:39.746842+00:00 campus-a sshd[11]: Server listening on 0.0.0.0 port 22.
+2026-12-13T16:31:39.746866+00:00 campus-a sshd[11]: Server listening on :: port 22.
+2026-12-13T16:31:42.197625+00:00 campus-a sshd[50]: Invalid user test from 203.0.113.7 port 52337
+2026-12-13T16:31:42.207333+00:00 campus-a sshd[50]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:31:42.207364+00:00 campus-a sshd[50]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.7 
+2026-12-13T16:31:44.610735+00:00 campus-a sshd[50]: Failed password for invalid user test from 203.0.113.7 port 52337 ssh2
+2026-12-13T16:31:46.660597+00:00 campus-a sshd[50]: Connection closed by invalid user test 203.0.113.7 port 52337 [preauth]
+2026-12-13T16:31:51.334680+00:00 campus-a sshd[102]: Invalid user test from 203.0.113.7 port 50765
+2026-12-13T16:31:51.342488+00:00 campus-a sshd[102]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:31:51.342521+00:00 campus-a sshd[102]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.7 
+2026-12-13T16:31:53.316045+00:00 campus-a sshd[102]: Failed password for invalid user test from 203.0.113.7 port 50765 ssh2
+2026-12-13T16:31:53.570674+00:00 campus-a sshd[102]: Connection closed by invalid user test 203.0.113.7 port 50765 [preauth]
+2026-12-13T16:31:58.242588+00:00 campus-a sshd[152]: Invalid user test from 203.0.113.7 port 53453
+2026-12-13T16:31:58.251563+00:00 campus-a sshd[152]: pam_unix(sshd:auth): check pass; user unknown
+2026-12-13T16:31:58.251609+00:00 campus-a sshd[152]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.7 
+2026-12-13T16:31:59.853803+00:00 campus-a sshd[152]: Failed password for invalid user test from 203.0.113.7 port 53453 ssh2

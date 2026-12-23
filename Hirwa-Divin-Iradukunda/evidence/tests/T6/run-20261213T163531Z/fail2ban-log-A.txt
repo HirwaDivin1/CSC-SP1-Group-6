@@ -1,0 +1,46 @@
+2026-12-13 16:35:33,495 fail2ban.server         [16]: INFO    --------------------------------------------------
+2026-12-13 16:35:33,495 fail2ban.server         [16]: INFO    Starting Fail2ban v1.0.2
+2026-12-13 16:35:33,495 fail2ban.server         [16]: INFO    Daemon started
+2026-12-13 16:35:33,496 fail2ban.observer       [16]: INFO    Observer start...
+2026-12-13 16:35:33,595 fail2ban.database       [16]: INFO    Connected to fail2ban persistent database '/var/lib/fail2ban/fail2ban.sqlite3'
+2026-12-13 16:35:33,598 fail2ban.database       [16]: WARNING New database created. Version '4'
+2026-12-13 16:35:33,599 fail2ban.jail           [16]: INFO    Creating new jail 'sshd'
+2026-12-13 16:35:33,599 fail2ban.jail           [16]: INFO    Jail 'sshd' uses poller {}
+2026-12-13 16:35:33,600 fail2ban.jail           [16]: INFO    Initiated 'polling' backend
+2026-12-13 16:35:33,601 fail2ban.filter         [16]: INFO      maxLines: 1
+2026-12-13 16:35:33,616 fail2ban.filter         [16]: INFO      maxRetry: 5
+2026-12-13 16:35:33,616 fail2ban.filter         [16]: INFO      findtime: 3600
+2026-12-13 16:35:33,616 fail2ban.actions        [16]: INFO      banTime: 3600
+2026-12-13 16:35:33,616 fail2ban.filter         [16]: INFO      encoding: UTF-8
+2026-12-13 16:35:33,617 fail2ban.filter         [16]: INFO    Added logfile: '/var/log/auth.log' (pos = 0, hash = 2bb313fbc63ff27c4946a56d6bd67a282fe922a5)
+2026-12-13 16:35:33,617 fail2ban.jail           [16]: INFO    Creating new jail 'shared'
+2026-12-13 16:35:33,617 fail2ban.jail           [16]: INFO    Jail 'shared' uses poller {}
+2026-12-13 16:35:33,617 fail2ban.jail           [16]: INFO    Initiated 'polling' backend
+2026-12-13 16:35:33,618 fail2ban.filter         [16]: INFO      maxRetry: 5
+2026-12-13 16:35:33,618 fail2ban.filter         [16]: INFO      findtime: 600
+2026-12-13 16:35:33,618 fail2ban.actions        [16]: INFO      banTime: -1
+2026-12-13 16:35:33,618 fail2ban.filter         [16]: INFO      encoding: UTF-8
+2026-12-13 16:35:33,618 fail2ban.filter         [16]: INFO    Added logfile: '/var/log/blocklist-shared.log' (pos = 0, hash = )
+2026-12-13 16:35:33,622 fail2ban.jail           [16]: INFO    Jail 'sshd' started
+2026-12-13 16:35:33,624 fail2ban.jail           [16]: INFO    Jail 'shared' started
+2026-12-13 16:35:37,629 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.89 - 2026-12-13 16:35:37
+2026-12-13 16:35:39,832 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.89 - 2026-12-13 16:35:39
+2026-12-13 16:35:46,639 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.89 - 2026-12-13 16:35:46
+2026-12-13 16:35:48,641 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.89 - 2026-12-13 16:35:48
+2026-12-13 16:35:53,446 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.89 - 2026-12-13 16:35:53
+2026-12-13 16:35:53,629 fail2ban.actions        [16]: NOTICE  [sshd] Ban 203.0.113.89
+2026-12-13 16:35:55,449 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.89 - 2026-12-13 16:35:55
+2026-12-13 16:36:07,459 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.90 - 2026-12-13 16:36:07
+2026-12-13 16:36:09,463 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.90 - 2026-12-13 16:36:09
+2026-12-13 16:36:14,268 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.90 - 2026-12-13 16:36:14
+2026-12-13 16:36:16,273 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.90 - 2026-12-13 16:36:16
+2026-12-13 16:36:21,079 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.90 - 2026-12-13 16:36:20
+2026-12-13 16:36:21,759 fail2ban.actions        [16]: NOTICE  [sshd] Ban 203.0.113.90
+2026-12-13 16:36:23,684 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.90 - 2026-12-13 16:36:23
+2026-12-13 16:36:34,294 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.91 - 2026-12-13 16:36:34
+2026-12-13 16:36:36,498 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.91 - 2026-12-13 16:36:36
+2026-12-13 16:36:41,102 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.91 - 2026-12-13 16:36:41
+2026-12-13 16:36:43,305 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.91 - 2026-12-13 16:36:43
+2026-12-13 16:36:47,911 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.91 - 2026-12-13 16:36:47
+2026-12-13 16:36:48,072 fail2ban.actions        [16]: NOTICE  [sshd] Ban 203.0.113.91
+2026-12-13 16:36:49,916 fail2ban.filter         [16]: INFO    [sshd] Found 203.0.113.91 - 2026-12-13 16:36:49

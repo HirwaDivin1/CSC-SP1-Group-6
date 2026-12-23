@@ -1,0 +1,66 @@
+
+=== Run 20261213T164127Z started 2026-12-13T16:41:27.897Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+workload: 20 attacker addresses per run, 10 s between campuses
+
+=== Mode baseline (2026-12-13T16:41:27.946Z) ===
+lab up: campuses A B C, nodes=0, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+baseline 203.0.113.100: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.101: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.102: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.103: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.104: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.105: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.106: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.107: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.108: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.109: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.110: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.111: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.112: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.113: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.114: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.115: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.116: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.117: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.118: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+baseline 203.0.113.119: reached A=3 B=3 C=3 (script saw 3), C outcome=local_ban, B->C n/a s
+
+=== Mode kofn (2026-12-13T17:06:17.846Z) ===
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+kofn 203.0.113.150: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.085 s
+kofn 203.0.113.151: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.119 s
+kofn 203.0.113.152: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.124 s
+kofn 203.0.113.153: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.094 s
+kofn 203.0.113.154: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.173 s
+kofn 203.0.113.155: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.183 s
+kofn 203.0.113.156: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.114 s
+kofn 203.0.113.157: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.122 s
+kofn 203.0.113.158: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.117 s
+kofn 203.0.113.159: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.114 s
+kofn 203.0.113.160: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.111 s
+kofn 203.0.113.161: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.121 s
+kofn 203.0.113.162: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.132 s
+kofn 203.0.113.163: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.113 s
+kofn 203.0.113.164: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.101 s
+kofn 203.0.113.165: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.122 s
+kofn 203.0.113.166: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.126 s
+kofn 203.0.113.167: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.122 s
+kofn 203.0.113.168: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.121 s
+kofn 203.0.113.169: reached A=3 B=3 C=0 (script saw 0), C outcome=shared_ban, B->C 0.058 s
+
+=== Summary (2026-12-13T17:25:35.769Z) ===
+baseline: 20 addresses; attempts reaching C's password check per address: mean 3.00, min 3, max 3, total 60
+  outcome at C: {'local_ban': 20}
+kofn: 20 addresses; attempts reaching C's password check per address: mean 0.00, min 0, max 0, total 0
+  outcome at C: {'shared_ban': 20}
+  B local_ban -> C ban: n=20, median 0.120 s, max 0.183 s, min 0.058 s
+  addresses without a measured B->C time (unsuccessful): 0

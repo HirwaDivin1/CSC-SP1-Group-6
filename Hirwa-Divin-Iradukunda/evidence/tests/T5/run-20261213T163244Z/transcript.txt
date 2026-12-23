@@ -1,0 +1,43 @@
+
+=== Run 20261213T163244Z started 2026-12-13T16:32:44.920Z ===
+code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+uncommitted changes in node/ or lab/: 11 files
+host: Linux 7.3.6-17-omarchy; Docker version 29.10.1, build c48360f51c
+lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+  Fail2Ban v1.0.2
+  Python 3.11.2
+  Debian GNU/Linux 12 (bookworm)
+
+=== Test machine (203.0.113.2) reports 203.0.113.99 as campus A to A at 203.0.113.11 ===
+2026-12-13T16:32:50.790Z sent={"campus": "A", "address": "203.0.113.99", "banned_at": "2026-12-13T16:32:50.787Z"} status=403 reply={"outcome": "not_member", "current_reports": null, "k": 2} seconds=0.003
+PASS  A replies 403 not_member
+
+=== Test machine (203.0.113.2) reports 203.0.113.99 as campus A to B at 203.0.113.12 ===
+2026-12-13T16:32:50.994Z sent={"campus": "A", "address": "203.0.113.99", "banned_at": "2026-12-13T16:32:50.990Z"} status=403 reply={"outcome": "not_member", "current_reports": null, "k": 2} seconds=0.004
+PASS  B replies 403 not_member
+
+=== Test machine (203.0.113.2) reports 203.0.113.99 as campus A to C at 203.0.113.13 ===
+2026-12-13T16:32:51.146Z sent={"campus": "A", "address": "203.0.113.99", "banned_at": "2026-12-13T16:32:51.143Z"} status=403 reply={"outcome": "not_member", "current_reports": null, "k": 2} seconds=0.003
+PASS  C replies 403 not_member
+A: rows in report and shared_ban: 0
+PASS  A saved nothing
+PASS  A logged the request as not_member from 203.0.113.2
+PASS  A's shared jail is empty
+B: rows in report and shared_ban: 0
+PASS  B saved nothing
+PASS  B logged the request as not_member from 203.0.113.2
+PASS  B's shared jail is empty
+C: rows in report and shared_ban: 0
+PASS  C saved nothing
+PASS  C logged the request as not_member from 203.0.113.2
+PASS  C's shared jail is empty
+
+=== Event logs (report events) ===
+A:
+{"time": "2026-12-13T16:32:50.790Z", "event": "report", "sender": "203.0.113.2", "campus": null, "address": null, "outcome": "not_member"}
+B:
+{"time": "2026-12-13T16:32:50.993Z", "event": "report", "sender": "203.0.113.2", "campus": null, "address": null, "outcome": "not_member"}
+C:
+{"time": "2026-12-13T16:32:51.145Z", "event": "report", "sender": "203.0.113.2", "campus": null, "address": null, "outcome": "not_member"}
+
+=== T5 finished 2026-12-13T16:32:55.157Z: 0 failed checks ===

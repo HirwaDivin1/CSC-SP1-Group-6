@@ -1,0 +1,229 @@
+check	Set up job	﻿2026-12-14T14:46:30.3934390Z Current runner version: '2.338.2'
+check	Set up job	2026-12-14T14:46:30.3956978Z ##[group]Runner Image Provisioner
+check	Set up job	2026-12-14T14:46:30.3957800Z Hosted Compute Agent
+check	Set up job	2026-12-14T14:46:30.3958337Z Version: 20261111.635
+check	Set up job	2026-12-14T14:46:30.3958951Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+check	Set up job	2026-12-14T14:46:30.3959563Z Build Date: 2026-11-11T01:49:01Z
+check	Set up job	2026-12-14T14:46:30.3960114Z Worker ID: {3a842f00-b5cf-49b8-ac53-11d692991628}
+check	Set up job	2026-12-14T14:46:30.3960756Z Region: westcentralus
+check	Set up job	2026-12-14T14:46:30.3961283Z Cloud: Azure
+check	Set up job	2026-12-14T14:46:30.3961773Z ##[endgroup]
+check	Set up job	2026-12-14T14:46:30.3962897Z ##[group]Operating System
+check	Set up job	2026-12-14T14:46:30.3963420Z Ubuntu
+check	Set up job	2026-12-14T14:46:30.3964113Z 24.04.5
+check	Set up job	2026-12-14T14:46:30.3964619Z LTS
+check	Set up job	2026-12-14T14:46:30.3965475Z ##[endgroup]
+check	Set up job	2026-12-14T14:46:30.3965977Z ##[group]Runner Image
+check	Set up job	2026-12-14T14:46:30.3966500Z Image: ubuntu-24.04
+check	Set up job	2026-12-14T14:46:30.3967025Z Version: 20261129.29.1
+check	Set up job	2026-12-14T14:46:30.3967937Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+check	Set up job	2026-12-14T14:46:30.3969448Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+check	Set up job	2026-12-14T14:46:30.3970299Z ##[endgroup]
+check	Set up job	2026-12-14T14:46:30.3971327Z ##[group]GITHUB_TOKEN Permissions
+check	Set up job	2026-12-14T14:46:30.3972901Z Contents: read
+check	Set up job	2026-12-14T14:46:30.3973473Z Metadata: read
+check	Set up job	2026-12-14T14:46:30.3974162Z Packages: read
+check	Set up job	2026-12-14T14:46:30.3974623Z ##[endgroup]
+check	Set up job	2026-12-14T14:46:30.3976798Z Secret source: Actions
+check	Set up job	2026-12-14T14:46:30.3977602Z Cache mode: write
+check	Set up job	2026-12-14T14:46:30.3978397Z Prepare workflow directory
+check	Set up job	2026-12-14T14:46:30.4352057Z Prepare all required actions
+check	Set up job	2026-12-14T14:46:30.4422650Z Getting action download info
+check	Set up job	2026-12-14T14:46:30.9082580Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+check	Set up job	2026-12-14T14:46:31.0367528Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+check	Set up job	2026-12-14T14:46:31.3438081Z Complete job name: check
+check	Run actions/checkout@v4	﻿2026-12-14T14:46:31.4182320Z ##[group]Run actions/checkout@v4
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4183067Z with:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4183461Z   repository: HirwaDivin1/CSC-SP1-Group-6
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4187665Z   token: ***
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4188031Z   ssh-strict: true
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4188403Z   ssh-user: git
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4188778Z   persist-credentials: true
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4189201Z   clean: true
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4189566Z   sparse-checkout-cone-mode: true
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4190020Z   fetch-depth: 1
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4190384Z   fetch-tags: false
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4190768Z   show-progress: true
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4191162Z   lfs: false
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4191507Z   submodules: false
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4191895Z   set-safe-directory: true
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4192330Z   allow-unsafe-pr-checkout: false
+check	Run actions/checkout@v4	2026-12-14T14:46:31.4192953Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6491722Z Syncing repository: HirwaDivin1/CSC-SP1-Group-6
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6493804Z ##[group]Getting Git version info
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6495064Z Working directory is '/home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6'
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6496625Z [command]/usr/bin/git version
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6584869Z git version 2.56.1
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6587062Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6601831Z Temporarily overriding HOME='/home/runner/work/_temp/7d847947-4c82-4848-ac28-7660ea6e250d' before making global git config changes
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6605759Z Adding repository directory to the temporary git global config as a safe directory
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6613458Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6654402Z Deleting the contents of '/home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6'
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6662582Z ##[group]Initializing the repository
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6675928Z [command]/usr/bin/git init /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6746758Z hint: Using 'master' as the name for the initial branch. This default branch name
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6750128Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6751697Z hint: to use in all of your new repositories, which will suppress this warning,
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6753020Z hint: call:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6753768Z hint:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6754770Z hint: 	git config --global init.defaultBranch <name>
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6755777Z hint:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6756781Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6758333Z hint: 'development'. The just-created branch can be renamed via this command:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6759543Z hint:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6760241Z hint: 	git branch -m <name>
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6761065Z hint:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6762100Z hint: Disable this message with "git config set advice.defaultBranchName false"
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6764044Z Initialized empty Git repository in /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6/.git/
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6767149Z [command]/usr/bin/git remote add origin https://github.com/HirwaDivin1/CSC-SP1-Group-6
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6829044Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6830356Z ##[group]Disabling automatic garbage collection
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6831515Z [command]/usr/bin/git config --local gc.auto 0
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6882639Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6883751Z ##[group]Setting up auth
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6885358Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check	Run actions/checkout@v4	2026-12-14T14:46:31.6915097Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7332192Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7386299Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7612525Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7655563Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7869390Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7911588Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7912636Z ##[group]Fetching the repository
+check	Run actions/checkout@v4	2026-12-14T14:46:31.7921784Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +9c7ee553fe67ed3c0dc3d5c6575b47f89012536b:refs/remotes/origin/Hirwa-Divin-Iradukunda
+check	Run actions/checkout@v4	2026-12-14T14:46:32.3992079Z From https://github.com/HirwaDivin1/CSC-SP1-Group-6
+check	Run actions/checkout@v4	2026-12-14T14:46:32.3993413Z  * [new ref]         9c7ee553fe67ed3c0dc3d5c6575b47f89012536b -> origin/Hirwa-Divin-Iradukunda
+check	Run actions/checkout@v4	2026-12-14T14:46:32.3996832Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:32.3997845Z ##[group]Determining the checkout info
+check	Run actions/checkout@v4	2026-12-14T14:46:32.3999276Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:32.4003995Z [command]/usr/bin/git sparse-checkout disable
+check	Run actions/checkout@v4	2026-12-14T14:46:32.4229796Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+check	Run actions/checkout@v4	2026-12-14T14:46:32.4269295Z ##[group]Checking out the ref
+check	Run actions/checkout@v4	2026-12-14T14:46:32.4272098Z [command]/usr/bin/git checkout --progress --force -B Hirwa-Divin-Iradukunda refs/remotes/origin/Hirwa-Divin-Iradukunda
+check	Run actions/checkout@v4	2026-12-14T14:46:32.5097665Z Switched to a new branch 'Hirwa-Divin-Iradukunda'
+check	Run actions/checkout@v4	2026-12-14T14:46:32.5101466Z branch 'Hirwa-Divin-Iradukunda' set up to track 'origin/Hirwa-Divin-Iradukunda'.
+check	Run actions/checkout@v4	2026-12-14T14:46:32.5109130Z ##[endgroup]
+check	Run actions/checkout@v4	2026-12-14T14:46:32.5154175Z [command]/usr/bin/git log -1 --format=%H
+check	Run actions/checkout@v4	2026-12-14T14:46:32.5182627Z 9c7ee553fe67ed3c0dc3d5c6575b47f89012536b
+check	Local simulation (three nodes, stand-in fail2ban)	﻿2026-12-14T14:46:32.5420557Z ##[group]Run python3 lab/sim/run_sim.py
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:32.5421750Z ^[[36;1mpython3 lab/sim/run_sim.py^[[0m
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:32.5466232Z shell: /usr/bin/bash -e {0}
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:32.5467412Z ##[endgroup]
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0576059Z PASS  T1: B and C count A's report
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0576564Z PASS  T1: no shared ban after one campus
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0576973Z PASS  T1: C applies the shared ban after B's report
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0577410Z PASS  T1: C replied counted then banned
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0577843Z PASS  T1: A and B also reach k and ban (own report + peer's)
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0578346Z PASS  T1: C sends no report for the address (it has no local ban)
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0578815Z PASS  F3: C's list command shows the address with A and B
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0579294Z PASS  C1: repeated report -> counted, duplicate, duplicate
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0579747Z PASS  C1: no shared ban at A from one campus
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0580220Z PASS  C1 overlap: 20 runs, always one counted + one banned and one ban
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0580788Z PASS  F4: non-member sender -> 403 not_member
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0581181Z PASS  D2: A naming campus B -> 403 not_member
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0581563Z PASS  invalid: IPv6 address -> 400
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0581902Z PASS  D4: member address -> 400 invalid
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0582256Z PASS  D5: banned_at 120 s ahead -> 400 invalid
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0583243Z PASS  F5: banned_at older than lifetime -> expired
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0583574Z PASS  invalid: body over 1 KB -> 400
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0584081Z PASS  local-ban from another machine -> 403 not_member
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0584493Z PASS  local-ban replies 202 accepted before recording
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0584900Z PASS  local-ban: the report is recorded after the reply
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0585319Z PASS  S3: A's report counted, B's 503 unavailable
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0585720Z PASS  S3: state stays ban_pending while fail2ban is down
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0586174Z PASS  S3: applied within 2 s after fail2ban answers (took 0.25 s)
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0586723Z PASS  missing: 22 lost bans re-applied in 3.06 s (10 per pass -> limit 5 s)
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0587166Z PASS  missing: event logged
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0587709Z PASS  C2: hook returns within 2 s with B down (took 0.04 s)
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0588088Z PASS  S1: A logs lost for B after 4 attempts
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0588473Z PASS  START: database bans re-applied, stray jail ban lifted
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0588750Z 
+check	Local simulation (three nodes, stand-in fail2ban)	2026-12-14T14:46:43.0588895Z 28/28 checks passed
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	﻿2026-12-14T14:46:43.0711164Z ##[group]Run bash lab/run_t1.sh
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0711480Z ^[[36;1mbash lab/run_t1.sh^[[0m
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0748413Z shell: /usr/bin/bash -e {0}
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0748639Z env:
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0748925Z   EVIDENCE_ROOT: /home/runner/work/_temp/evidence/T1
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0749222Z ##[endgroup]
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0954544Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0954868Z === Run 20261214T144643Z started 2026-12-14T14:46:43.095Z ===
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.0973467Z code revision: 9c7ee553fe67ed3c0dc3d5c6575b47f89012536b
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.1073290Z uncommitted changes in node/ or lab/: 0 files
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:43.1609185Z host: Linux 7.0.0-1020-azure; Docker version 28.0.4, build b8034c0
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:56.9757889Z lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:57.0563391Z   Fail2Ban v1.0.2
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:57.0563796Z   Python 3.11.2
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:57.1011425Z   Debian GNU/Linux 12 (bookworm)
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:57.1011758Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:46:57.1012120Z === Step 1: failed logins from 203.0.113.7 at A until fail2ban at A bans it (2026-12-14T14:46:57.100Z) ===
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:14.1149944Z attempts that reached A's password check: 3
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:14.2037468Z PASS  A's fail2ban banned 203.0.113.7 locally
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.2054644Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.2055431Z === Step 1 result: B and C saved A's report ===
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.2552111Z {"time": "2026-12-14T14:47:12.582Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.2993847Z {"time": "2026-12-14T14:47:12.568Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.3437603Z PASS  B replied counted to A's report
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.3881687Z PASS  C replied counted to A's report
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.4790479Z PASS  no shared ban at C after one campus
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.4805481Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:17.4805925Z === Step 2: failed logins from 203.0.113.7 at B until fail2ban at B bans it (2026-12-14T14:47:17.480Z) ===
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.1657878Z attempts that reached B's password check: 3
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.2591140Z PASS  B's fail2ban banned 203.0.113.7 locally
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.3497259Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.3498079Z === Step 2 result at C (2026-12-14T14:47:32.349Z) ===
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.3946806Z {"time": "2026-12-14T14:47:12.568Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.3947951Z {"time": "2026-12-14T14:47:30.702Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.7", "outcome": null}
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.3948971Z {"time": "2026-12-14T14:47:30.703Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "current_reports": 2}
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.4400321Z PASS  C logged banned for B's report
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.5305387Z PASS  C's shared jail lists 203.0.113.7
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.5863682Z SSH attempt from 203.0.113.7 to C: refused
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.5864570Z PASS  C refused 203.0.113.7 before it tried C (connection refused)
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.6318804Z lines in C's SSH log from 203.0.113.7: 0
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.6319448Z PASS  C's SSH server never saw a login attempt from 203.0.113.7
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.6320001Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.6320195Z === Step 3: C's list command (F3) ===
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.6894247Z address          state         changed_at                campuses
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.6894684Z 203.0.113.7      applied       2026-12-14T14:47:30.702Z  A,B
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.7627455Z PASS  C's list shows 203.0.113.7 with A and B, applied
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:32.8498954Z PASS  A and B received no report from C for 203.0.113.7
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:33.6785582Z 
+check	T1 normal path in containers (fail2ban, SSH, three nodes)	2026-12-14T14:47:33.6786225Z === T1 finished 2026-12-14T14:47:33.678Z: 0 failed checks ===
+check	Keep the evidence	﻿2026-12-14T14:47:34.1343811Z ##[group]Run actions/upload-artifact@v4
+check	Keep the evidence	2026-12-14T14:47:34.1344298Z with:
+check	Keep the evidence	2026-12-14T14:47:34.1344554Z   name: blocklist-evidence-9c7ee553fe67ed3c0dc3d5c6575b47f89012536b
+check	Keep the evidence	2026-12-14T14:47:34.1344881Z   path: /home/runner/work/_temp/evidence
+check	Keep the evidence	2026-12-14T14:47:34.1345115Z   if-no-files-found: warn
+check	Keep the evidence	2026-12-14T14:47:34.1345310Z   compression-level: 6
+check	Keep the evidence	2026-12-14T14:47:34.1345493Z   overwrite: false
+check	Keep the evidence	2026-12-14T14:47:34.1345673Z   include-hidden-files: false
+check	Keep the evidence	2026-12-14T14:47:34.1345875Z ##[endgroup]
+check	Keep the evidence	2026-12-14T14:47:34.2689254Z (node:7449) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+check	Keep the evidence	2026-12-14T14:47:34.2690198Z (Use `node --trace-deprecation ...` to show where the warning was created)
+check	Keep the evidence	2026-12-14T14:47:34.2765775Z With the provided path, there will be 16 files uploaded
+check	Keep the evidence	2026-12-14T14:47:34.2770316Z Artifact name is valid!
+check	Keep the evidence	2026-12-14T14:47:34.2770673Z Root directory input is valid!
+check	Keep the evidence	2026-12-14T14:47:34.6014417Z Beginning upload of artifact content to blob storage
+check	Keep the evidence	2026-12-14T14:47:34.8503481Z (node:7449) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+check	Keep the evidence	2026-12-14T14:47:35.0471397Z Uploaded bytes 6253
+check	Keep the evidence	2026-12-14T14:47:35.1064046Z Finished uploading artifact content to blob storage!
+check	Keep the evidence	2026-12-14T14:47:35.1064843Z SHA256 digest of uploaded artifact zip is 7830525ab2dedc3602dae41a173f92c505374aa5a86bcab1bae35cccaf5fbc54
+check	Keep the evidence	2026-12-14T14:47:35.1065940Z Finalizing artifact upload
+check	Keep the evidence	2026-12-14T14:47:35.4680155Z Artifact blocklist-evidence-9c7ee553fe67ed3c0dc3d5c6575b47f89012536b.zip successfully finalized. Artifact ID 16764911987
+check	Keep the evidence	2026-12-14T14:47:35.4681586Z Artifact blocklist-evidence-9c7ee553fe67ed3c0dc3d5c6575b47f89012536b has been successfully uploaded! Final size is 6253 bytes. Artifact ID is 16764911987
+check	Keep the evidence	2026-12-14T14:47:35.4686321Z Artifact download URL: https://github.com/HirwaDivin1/CSC-SP1-Group-6/actions/runs/49313033663/artifacts/16764911987
+check	Post Run actions/checkout@v4	﻿2026-12-14T14:47:35.4900061Z Post job cleanup.
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5590557Z [command]/usr/bin/git version
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5659015Z git version 2.56.1
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5688193Z Temporarily overriding HOME='/home/runner/work/_temp/f949c4be-aece-464b-8a09-808116faba25' before making global git config changes
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5689216Z Adding repository directory to the temporary git global config as a safe directory
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5693091Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5731682Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.5770907Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.6000732Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.6035571Z http.https://github.com/.extraheader
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.6048810Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.6084922Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.6325966Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check	Post Run actions/checkout@v4	2026-12-14T14:47:35.6367993Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check	Complete job	﻿2026-12-14T14:47:35.6713696Z Cleaning up orphan processes
+check	Complete job	2026-12-14T14:47:35.7104305Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

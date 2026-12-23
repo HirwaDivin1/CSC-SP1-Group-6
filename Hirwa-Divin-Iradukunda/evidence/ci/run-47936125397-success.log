@@ -1,0 +1,227 @@
+check	UNKNOWN STEP	﻿2026-12-07T22:38:01.8723143Z Current runner version: '2.338.2'
+check	UNKNOWN STEP	2026-12-07T22:38:01.8749369Z ##[group]Runner Image Provisioner
+check	UNKNOWN STEP	2026-12-07T22:38:01.8750292Z Hosted Compute Agent
+check	UNKNOWN STEP	2026-12-07T22:38:01.8750877Z Version: 20261111.635
+check	UNKNOWN STEP	2026-12-07T22:38:01.8751651Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+check	UNKNOWN STEP	2026-12-07T22:38:01.8752404Z Build Date: 2026-11-11T01:49:01Z
+check	UNKNOWN STEP	2026-12-07T22:38:01.8753608Z Worker ID: {9bc54cb2-de6b-488b-a14d-78e8a3b71127}
+check	UNKNOWN STEP	2026-12-07T22:38:01.8754344Z Region: eastus
+check	UNKNOWN STEP	2026-12-07T22:38:01.8754872Z Cloud: Azure
+check	UNKNOWN STEP	2026-12-07T22:38:01.8755524Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:01.8757473Z ##[group]Operating System
+check	UNKNOWN STEP	2026-12-07T22:38:01.8758197Z Ubuntu
+check	UNKNOWN STEP	2026-12-07T22:38:01.8758754Z 24.04.5
+check	UNKNOWN STEP	2026-12-07T22:38:01.8759274Z LTS
+check	UNKNOWN STEP	2026-12-07T22:38:01.8760295Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:01.8760870Z ##[group]Runner Image
+check	UNKNOWN STEP	2026-12-07T22:38:01.8761560Z Image: ubuntu-24.04
+check	UNKNOWN STEP	2026-12-07T22:38:01.8762158Z Version: 20261129.29.1
+check	UNKNOWN STEP	2026-12-07T22:38:01.8764056Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+check	UNKNOWN STEP	2026-12-07T22:38:01.8765694Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+check	UNKNOWN STEP	2026-12-07T22:38:01.8766763Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:01.8767981Z ##[group]GITHUB_TOKEN Permissions
+check	UNKNOWN STEP	2026-12-07T22:38:01.8770393Z Contents: read
+check	UNKNOWN STEP	2026-12-07T22:38:01.8771035Z Metadata: read
+check	UNKNOWN STEP	2026-12-07T22:38:01.8771608Z Packages: read
+check	UNKNOWN STEP	2026-12-07T22:38:01.8772229Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:01.8774821Z Secret source: Actions
+check	UNKNOWN STEP	2026-12-07T22:38:01.8775970Z Cache mode: write
+check	UNKNOWN STEP	2026-12-07T22:38:01.8777095Z Prepare workflow directory
+check	UNKNOWN STEP	2026-12-07T22:38:01.9192162Z Prepare all required actions
+check	UNKNOWN STEP	2026-12-07T22:38:01.9264259Z Getting action download info
+check	UNKNOWN STEP	2026-12-07T22:38:02.1655703Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+check	UNKNOWN STEP	2026-12-07T22:38:02.2966518Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+check	UNKNOWN STEP	2026-12-07T22:38:02.5139942Z Complete job name: check
+check	UNKNOWN STEP	2026-12-07T22:38:02.6063023Z ##[group]Run actions/checkout@v4
+check	UNKNOWN STEP	2026-12-07T22:38:02.6063988Z with:
+check	UNKNOWN STEP	2026-12-07T22:38:02.6064523Z   repository: HirwaDivin1/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:38:02.6068692Z   token: ***
+check	UNKNOWN STEP	2026-12-07T22:38:02.6069143Z   ssh-strict: true
+check	UNKNOWN STEP	2026-12-07T22:38:02.6069588Z   ssh-user: git
+check	UNKNOWN STEP	2026-12-07T22:38:02.6070042Z   persist-credentials: true
+check	UNKNOWN STEP	2026-12-07T22:38:02.6070766Z   clean: true
+check	UNKNOWN STEP	2026-12-07T22:38:02.6071451Z   sparse-checkout-cone-mode: true
+check	UNKNOWN STEP	2026-12-07T22:38:02.6071986Z   fetch-depth: 1
+check	UNKNOWN STEP	2026-12-07T22:38:02.6072420Z   fetch-tags: false
+check	UNKNOWN STEP	2026-12-07T22:38:02.6073135Z   show-progress: true
+check	UNKNOWN STEP	2026-12-07T22:38:02.6073583Z   lfs: false
+check	UNKNOWN STEP	2026-12-07T22:38:02.6073991Z   submodules: false
+check	UNKNOWN STEP	2026-12-07T22:38:02.6074446Z   set-safe-directory: true
+check	UNKNOWN STEP	2026-12-07T22:38:02.6074960Z   allow-unsafe-pr-checkout: false
+check	UNKNOWN STEP	2026-12-07T22:38:02.6075901Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:02.9359677Z Syncing repository: HirwaDivin1/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:38:02.9362881Z ##[group]Getting Git version info
+check	UNKNOWN STEP	2026-12-07T22:38:02.9364631Z Working directory is '/home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6'
+check	UNKNOWN STEP	2026-12-07T22:38:02.9366194Z [command]/usr/bin/git version
+check	UNKNOWN STEP	2026-12-07T22:38:02.9524708Z git version 2.56.1
+check	UNKNOWN STEP	2026-12-07T22:38:02.9579340Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:02.9591008Z Temporarily overriding HOME='/home/runner/work/_temp/0fe68f79-a2d1-495e-850f-46723d5332a6' before making global git config changes
+check	UNKNOWN STEP	2026-12-07T22:38:02.9600811Z Adding repository directory to the temporary git global config as a safe directory
+check	UNKNOWN STEP	2026-12-07T22:38:02.9603526Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:38:02.9671682Z Deleting the contents of '/home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6'
+check	UNKNOWN STEP	2026-12-07T22:38:02.9688033Z ##[group]Initializing the repository
+check	UNKNOWN STEP	2026-12-07T22:38:02.9692175Z [command]/usr/bin/git init /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:38:02.9864096Z hint: Using 'master' as the name for the initial branch. This default branch name
+check	UNKNOWN STEP	2026-12-07T22:38:02.9866180Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+check	UNKNOWN STEP	2026-12-07T22:38:02.9867223Z hint: to use in all of your new repositories, which will suppress this warning,
+check	UNKNOWN STEP	2026-12-07T22:38:02.9868041Z hint: call:
+check	UNKNOWN STEP	2026-12-07T22:38:02.9868489Z hint:
+check	UNKNOWN STEP	2026-12-07T22:38:02.9869083Z hint: 	git config --global init.defaultBranch <name>
+check	UNKNOWN STEP	2026-12-07T22:38:02.9869744Z hint:
+check	UNKNOWN STEP	2026-12-07T22:38:02.9870373Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+check	UNKNOWN STEP	2026-12-07T22:38:02.9872095Z hint: 'development'. The just-created branch can be renamed via this command:
+check	UNKNOWN STEP	2026-12-07T22:38:02.9873744Z hint:
+check	UNKNOWN STEP	2026-12-07T22:38:02.9874627Z hint: 	git branch -m <name>
+check	UNKNOWN STEP	2026-12-07T22:38:02.9875647Z hint:
+check	UNKNOWN STEP	2026-12-07T22:38:02.9877022Z hint: Disable this message with "git config set advice.defaultBranchName false"
+check	UNKNOWN STEP	2026-12-07T22:38:02.9879366Z Initialized empty Git repository in /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6/.git/
+check	UNKNOWN STEP	2026-12-07T22:38:02.9901207Z [command]/usr/bin/git remote add origin https://github.com/HirwaDivin1/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:38:02.9962344Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:02.9964088Z ##[group]Disabling automatic garbage collection
+check	UNKNOWN STEP	2026-12-07T22:38:02.9966773Z [command]/usr/bin/git config --local gc.auto 0
+check	UNKNOWN STEP	2026-12-07T22:38:03.0018052Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:03.0020129Z ##[group]Setting up auth
+check	UNKNOWN STEP	2026-12-07T22:38:03.0027146Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check	UNKNOWN STEP	2026-12-07T22:38:03.0083644Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check	UNKNOWN STEP	2026-12-07T22:38:03.0579784Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check	UNKNOWN STEP	2026-12-07T22:38:03.0633875Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check	UNKNOWN STEP	2026-12-07T22:38:03.0904323Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check	UNKNOWN STEP	2026-12-07T22:38:03.0958922Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check	UNKNOWN STEP	2026-12-07T22:38:03.1245992Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+check	UNKNOWN STEP	2026-12-07T22:38:03.1313510Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:03.1314504Z ##[group]Fetching the repository
+check	UNKNOWN STEP	2026-12-07T22:38:03.1331163Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1:refs/remotes/origin/Hirwa-Divin-Iradukunda
+check	UNKNOWN STEP	2026-12-07T22:38:03.3945493Z From https://github.com/HirwaDivin1/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:38:03.3949318Z  * [new ref]         7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1 -> origin/Hirwa-Divin-Iradukunda
+check	UNKNOWN STEP	2026-12-07T22:38:03.3956590Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:03.3959389Z ##[group]Determining the checkout info
+check	UNKNOWN STEP	2026-12-07T22:38:03.3962328Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:03.3964624Z [command]/usr/bin/git sparse-checkout disable
+check	UNKNOWN STEP	2026-12-07T22:38:03.4052874Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+check	UNKNOWN STEP	2026-12-07T22:38:03.4108283Z ##[group]Checking out the ref
+check	UNKNOWN STEP	2026-12-07T22:38:03.4114698Z [command]/usr/bin/git checkout --progress --force -B Hirwa-Divin-Iradukunda refs/remotes/origin/Hirwa-Divin-Iradukunda
+check	UNKNOWN STEP	2026-12-07T22:38:03.4305576Z Switched to a new branch 'Hirwa-Divin-Iradukunda'
+check	UNKNOWN STEP	2026-12-07T22:38:03.4314501Z branch 'Hirwa-Divin-Iradukunda' set up to track 'origin/Hirwa-Divin-Iradukunda'.
+check	UNKNOWN STEP	2026-12-07T22:38:03.4324988Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:03.4388725Z [command]/usr/bin/git log -1 --format=%H
+check	UNKNOWN STEP	2026-12-07T22:38:03.4434779Z 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+check	UNKNOWN STEP	2026-12-07T22:38:03.4757734Z ##[group]Run python3 lab/sim/run_sim.py
+check	UNKNOWN STEP	2026-12-07T22:38:03.4759326Z ^[[36;1mpython3 lab/sim/run_sim.py^[[0m
+check	UNKNOWN STEP	2026-12-07T22:38:03.4811799Z shell: /usr/bin/bash -e {0}
+check	UNKNOWN STEP	2026-12-07T22:38:03.4813909Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:14.2471700Z PASS  T1: B and C count A's report
+check	UNKNOWN STEP	2026-12-07T22:38:14.2472426Z PASS  T1: no shared ban after one campus
+check	UNKNOWN STEP	2026-12-07T22:38:14.2473271Z PASS  T1: C applies the shared ban after B's report
+check	UNKNOWN STEP	2026-12-07T22:38:14.2473865Z PASS  T1: C replied counted then banned
+check	UNKNOWN STEP	2026-12-07T22:38:14.2474462Z PASS  T1: A and B also reach k and ban (own report + peer's)
+check	UNKNOWN STEP	2026-12-07T22:38:14.2475186Z PASS  T1: C sends no report for the address (it has no local ban)
+check	UNKNOWN STEP	2026-12-07T22:38:14.2475934Z PASS  F3: C's list command shows the address with A and B
+check	UNKNOWN STEP	2026-12-07T22:38:14.2476614Z PASS  C1: repeated report -> counted, duplicate, duplicate
+check	UNKNOWN STEP	2026-12-07T22:38:14.2477293Z PASS  C1: no shared ban at A from one campus
+check	UNKNOWN STEP	2026-12-07T22:38:14.2478115Z PASS  C1 overlap: 20 runs, always one counted + one banned and one ban
+check	UNKNOWN STEP	2026-12-07T22:38:14.2478797Z PASS  F4: non-member sender -> 403 not_member
+check	UNKNOWN STEP	2026-12-07T22:38:14.2479353Z PASS  D2: A naming campus B -> 403 not_member
+check	UNKNOWN STEP	2026-12-07T22:38:14.2480172Z PASS  invalid: IPv6 address -> 400
+check	UNKNOWN STEP	2026-12-07T22:38:14.2480684Z PASS  D4: member address -> 400 invalid
+check	UNKNOWN STEP	2026-12-07T22:38:14.2481288Z PASS  D5: banned_at 120 s ahead -> 400 invalid
+check	UNKNOWN STEP	2026-12-07T22:38:14.2481897Z PASS  F5: banned_at older than lifetime -> expired
+check	UNKNOWN STEP	2026-12-07T22:38:14.2482458Z PASS  invalid: body over 1 KB -> 400
+check	UNKNOWN STEP	2026-12-07T22:38:14.2483480Z PASS  local-ban from another machine -> 403 not_member
+check	UNKNOWN STEP	2026-12-07T22:38:14.2484130Z PASS  S3: A's report counted, B's 503 unavailable
+check	UNKNOWN STEP	2026-12-07T22:38:14.2484792Z PASS  S3: state stays ban_pending while fail2ban is down
+check	UNKNOWN STEP	2026-12-07T22:38:14.2485485Z PASS  S3: applied within 2 s after fail2ban answers (took 0.51 s)
+check	UNKNOWN STEP	2026-12-07T22:38:14.2486274Z PASS  missing: 22 lost bans re-applied in 3.02 s (10 per pass -> limit 5 s)
+check	UNKNOWN STEP	2026-12-07T22:38:14.2486994Z PASS  missing: event logged
+check	UNKNOWN STEP	2026-12-07T22:38:14.2487573Z PASS  C2: hook returns within 2 s with B down (took 0.05 s)
+check	UNKNOWN STEP	2026-12-07T22:38:14.2488251Z PASS  S1: A logs lost for B after 4 attempts
+check	UNKNOWN STEP	2026-12-07T22:38:14.2488949Z PASS  START: database bans re-applied, stray jail ban lifted
+check	UNKNOWN STEP	2026-12-07T22:38:14.2489403Z 
+check	UNKNOWN STEP	2026-12-07T22:38:14.2489587Z 26/26 checks passed
+check	UNKNOWN STEP	2026-12-07T22:38:14.2654743Z ##[group]Run bash lab/run_t1.sh
+check	UNKNOWN STEP	2026-12-07T22:38:14.2655131Z ^[[36;1mbash lab/run_t1.sh^[[0m
+check	UNKNOWN STEP	2026-12-07T22:38:14.2700231Z shell: /usr/bin/bash -e {0}
+check	UNKNOWN STEP	2026-12-07T22:38:14.2700530Z env:
+check	UNKNOWN STEP	2026-12-07T22:38:14.2700780Z   EVIDENCE_ROOT: /home/runner/work/_temp/evidence/T1
+check	UNKNOWN STEP	2026-12-07T22:38:14.2701095Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:38:14.2870361Z 
+check	UNKNOWN STEP	2026-12-07T22:38:14.2871296Z === Run 20261207T223814Z started 2026-12-07T22:38:14.286Z ===
+check	UNKNOWN STEP	2026-12-07T22:38:14.2894156Z code revision: 7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+check	UNKNOWN STEP	2026-12-07T22:38:14.2970188Z uncommitted changes in node/ or lab/: 0 files
+check	UNKNOWN STEP	2026-12-07T22:38:14.3950982Z host: Linux 7.0.0-1020-azure; Docker version 28.0.4, build b8034c0
+check	UNKNOWN STEP	2026-12-07T22:38:27.7000733Z lab up: campuses A B C, nodes=1, k=2, expiry_seconds=86400
+check	UNKNOWN STEP	2026-12-07T22:38:27.7955464Z   Fail2Ban v1.0.2
+check	UNKNOWN STEP	2026-12-07T22:38:27.7955901Z   Python 3.11.2
+check	UNKNOWN STEP	2026-12-07T22:38:27.7956277Z   Debian GNU/Linux 12 (bookworm)
+check	UNKNOWN STEP	2026-12-07T22:38:27.8506459Z 
+check	UNKNOWN STEP	2026-12-07T22:38:27.8507664Z === Step 1: failed logins from 203.0.113.7 at A until fail2ban at A bans it (2026-12-07T22:38:27.850Z) ===
+check	UNKNOWN STEP	2026-12-07T22:38:43.9301018Z attempts that reached A's password check: 3
+check	UNKNOWN STEP	2026-12-07T22:38:44.0484531Z PASS  A's fail2ban banned 203.0.113.7 locally
+check	UNKNOWN STEP	2026-12-07T22:38:47.0503237Z 
+check	UNKNOWN STEP	2026-12-07T22:38:47.0503857Z === Step 1 result: B and C saved A's report ===
+check	UNKNOWN STEP	2026-12-07T22:38:47.1081082Z {"time": "2026-12-07T22:38:41.915Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+check	UNKNOWN STEP	2026-12-07T22:38:47.1656338Z {"time": "2026-12-07T22:38:41.915Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+check	UNKNOWN STEP	2026-12-07T22:38:47.2307924Z PASS  B replied counted to A's report
+check	UNKNOWN STEP	2026-12-07T22:38:47.2842418Z PASS  C replied counted to A's report
+check	UNKNOWN STEP	2026-12-07T22:38:47.3941083Z PASS  no shared ban at C after one campus
+check	UNKNOWN STEP	2026-12-07T22:38:47.3960330Z 
+check	UNKNOWN STEP	2026-12-07T22:38:47.3961134Z === Step 2: failed logins from 203.0.113.7 at B until fail2ban at B bans it (2026-12-07T22:38:47.395Z) ===
+check	UNKNOWN STEP	2026-12-07T22:39:03.4997150Z attempts that reached B's password check: 3
+check	UNKNOWN STEP	2026-12-07T22:39:03.6175736Z PASS  B's fail2ban banned 203.0.113.7 locally
+check	UNKNOWN STEP	2026-12-07T22:39:03.7339085Z 
+check	UNKNOWN STEP	2026-12-07T22:39:03.7340081Z === Step 2 result at C (2026-12-07T22:39:03.733Z) ===
+check	UNKNOWN STEP	2026-12-07T22:39:03.7884034Z {"time": "2026-12-07T22:38:41.915Z", "event": "report", "sender": "192.0.2.11", "campus": "A", "address": "203.0.113.7", "outcome": "counted", "current_reports": 1}
+check	UNKNOWN STEP	2026-12-07T22:39:03.7885080Z {"time": "2026-12-07T22:39:03.292Z", "event": "ban", "sender": null, "campus": null, "address": "203.0.113.7", "outcome": null}
+check	UNKNOWN STEP	2026-12-07T22:39:03.7885901Z {"time": "2026-12-07T22:39:03.293Z", "event": "report", "sender": "192.0.2.12", "campus": "B", "address": "203.0.113.7", "outcome": "banned", "current_reports": 2}
+check	UNKNOWN STEP	2026-12-07T22:39:03.8431201Z PASS  C logged banned for B's report
+check	UNKNOWN STEP	2026-12-07T22:39:03.9614546Z PASS  C's shared jail lists 203.0.113.7
+check	UNKNOWN STEP	2026-12-07T22:39:04.0292411Z SSH attempt from 203.0.113.7 to C: refused
+check	UNKNOWN STEP	2026-12-07T22:39:04.0849066Z PASS  C refused 203.0.113.7 before it tried C (connection refused)
+check	UNKNOWN STEP	2026-12-07T22:39:04.0849552Z lines in C's SSH log from 203.0.113.7: 0
+check	UNKNOWN STEP	2026-12-07T22:39:04.0850340Z PASS  C's SSH server never saw a login attempt from 203.0.113.7
+check	UNKNOWN STEP	2026-12-07T22:39:04.0851351Z 
+check	UNKNOWN STEP	2026-12-07T22:39:04.0852137Z === Step 3: C's list command (F3) ===
+check	UNKNOWN STEP	2026-12-07T22:39:04.1594410Z address          state         changed_at                campuses
+check	UNKNOWN STEP	2026-12-07T22:39:04.1595485Z 203.0.113.7      applied       2026-12-07T22:39:03.292Z  A,B
+check	UNKNOWN STEP	2026-12-07T22:39:04.2523974Z PASS  C's list shows 203.0.113.7 with A and B, applied
+check	UNKNOWN STEP	2026-12-07T22:39:04.3679584Z PASS  A and B received no report from C for 203.0.113.7
+check	UNKNOWN STEP	2026-12-07T22:39:05.4433948Z 
+check	UNKNOWN STEP	2026-12-07T22:39:05.4434641Z === T1 finished 2026-12-07T22:39:05.443Z: 0 failed checks ===
+check	UNKNOWN STEP	2026-12-07T22:39:05.9232201Z ##[group]Run actions/upload-artifact@v4
+check	UNKNOWN STEP	2026-12-07T22:39:05.9232509Z with:
+check	UNKNOWN STEP	2026-12-07T22:39:05.9233094Z   name: blocklist-evidence-7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1
+check	UNKNOWN STEP	2026-12-07T22:39:05.9233500Z   path: /home/runner/work/_temp/evidence
+check	UNKNOWN STEP	2026-12-07T22:39:05.9233793Z   if-no-files-found: warn
+check	UNKNOWN STEP	2026-12-07T22:39:05.9234029Z   compression-level: 6
+check	UNKNOWN STEP	2026-12-07T22:39:05.9234247Z   overwrite: false
+check	UNKNOWN STEP	2026-12-07T22:39:05.9234461Z   include-hidden-files: false
+check	UNKNOWN STEP	2026-12-07T22:39:05.9234707Z ##[endgroup]
+check	UNKNOWN STEP	2026-12-07T22:39:06.1148900Z (node:6977) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+check	UNKNOWN STEP	2026-12-07T22:39:06.1149643Z (Use `node --trace-deprecation ...` to show where the warning was created)
+check	UNKNOWN STEP	2026-12-07T22:39:06.1274909Z With the provided path, there will be 16 files uploaded
+check	UNKNOWN STEP	2026-12-07T22:39:06.1281843Z Artifact name is valid!
+check	UNKNOWN STEP	2026-12-07T22:39:06.1282411Z Root directory input is valid!
+check	UNKNOWN STEP	2026-12-07T22:39:06.3302787Z Beginning upload of artifact content to blob storage
+check	UNKNOWN STEP	2026-12-07T22:39:06.3770429Z (node:6977) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+check	UNKNOWN STEP	2026-12-07T22:39:06.4205268Z Uploaded bytes 6606
+check	UNKNOWN STEP	2026-12-07T22:39:06.4386919Z Finished uploading artifact content to blob storage!
+check	UNKNOWN STEP	2026-12-07T22:39:06.4388178Z SHA256 digest of uploaded artifact zip is 21d3308f2a0123e43696c6a8f400e551c17df878bd64ef7be61bef7527244d37
+check	UNKNOWN STEP	2026-12-07T22:39:06.4390366Z Finalizing artifact upload
+check	UNKNOWN STEP	2026-12-07T22:39:06.7589620Z Artifact blocklist-evidence-7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1.zip successfully finalized. Artifact ID 16112410805
+check	UNKNOWN STEP	2026-12-07T22:39:06.7591590Z Artifact blocklist-evidence-7b00c1b42aef358b2de7f84395a8a1ea45cbfdc1 has been successfully uploaded! Final size is 6606 bytes. Artifact ID is 16112410805
+check	UNKNOWN STEP	2026-12-07T22:39:06.7598684Z Artifact download URL: https://github.com/HirwaDivin1/CSC-SP1-Group-6/actions/runs/47936125397/artifacts/16112410805
+check	UNKNOWN STEP	2026-12-07T22:39:06.7870607Z Post job cleanup.
+check	UNKNOWN STEP	2026-12-07T22:39:06.8827088Z [command]/usr/bin/git version
+check	UNKNOWN STEP	2026-12-07T22:39:06.8879943Z git version 2.56.1
+check	UNKNOWN STEP	2026-12-07T22:39:06.8958707Z Temporarily overriding HOME='/home/runner/work/_temp/d6fdc0de-f1c0-4f1a-9b47-9e3ecfc89366' before making global git config changes
+check	UNKNOWN STEP	2026-12-07T22:39:06.8960076Z Adding repository directory to the temporary git global config as a safe directory
+check	UNKNOWN STEP	2026-12-07T22:39:06.8966487Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/CSC-SP1-Group-6/CSC-SP1-Group-6
+check	UNKNOWN STEP	2026-12-07T22:39:06.9031479Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+check	UNKNOWN STEP	2026-12-07T22:39:06.9084960Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+check	UNKNOWN STEP	2026-12-07T22:39:06.9407062Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+check	UNKNOWN STEP	2026-12-07T22:39:06.9446837Z http.https://github.com/.extraheader
+check	UNKNOWN STEP	2026-12-07T22:39:06.9465775Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+check	UNKNOWN STEP	2026-12-07T22:39:06.9518510Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+check	UNKNOWN STEP	2026-12-07T22:39:06.9897167Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+check	UNKNOWN STEP	2026-12-07T22:39:07.0021464Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+check	UNKNOWN STEP	2026-12-07T22:39:07.0496637Z Cleaning up orphan processes
+check	UNKNOWN STEP	2026-12-07T22:39:07.0976827Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
