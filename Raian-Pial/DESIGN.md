@@ -362,7 +362,7 @@ For the normal case, the recorded final lookup for J100 returned count 3, sum 12
 
 The Week 6 local CI check extracted source revision `ff4e36c8e6711bfea1044562b2bc06c7974e80f9` into a clean directory and ran both `python3 demo.py check` and `python3 admission_check.py` under Python 3.12.16. Both passed. The GitHub Actions workflow defines the same pair of commands for pushes to `Raian-Pial`.
 
-[Week 6 clean-checkout CI log](evidence/week6-ci.txt) · [GitHub Actions workflow](.github/workflows/week5.yml) · [Week 5 push-triggered log](evidence/ci.txt)
+[Week 6 clean-checkout CI log](evidence/week6-ci.txt) · [GitHub Actions workflow](../.github/workflows/week5.yml) · [Week 5 push-triggered log](evidence/ci.txt)
 
 ### Feasibility experiment
 
@@ -433,7 +433,7 @@ All 160 jobs finished and all 160 admission decisions came back within 100 ms. C
 
 ### Startup, diagnosis and recovery
 
-1. From the repository root with Python 3.12, run `python3 demo.py check`. The driver binds to a free loopback port, creates workers for the end-to-end checks and stops its child processes on exit. Use the [README](README.md) for the benchmark and admission commands.
+1. From the Raian-Pial folder with Python 3.12, run `python3 demo.py check`. The driver binds to a free loopback port, creates workers for the end-to-end checks and stops its child processes on exit. Use the [README](README.md) for the benchmark and admission commands.
 2. If a submitted job appears stalled, look up the original ID in the current run. A waiting job needs a worker claim. A running job has a claim but needs a matching completion. Use the integration or benchmark event records to locate the last completed operation. If a check exits with an assertion or timeout, keep the output and traceback and mark that run incomplete.
 3. If an acceptance reply is lost, look up the same ID and use that ID for any repeat within the run. If capacity was explicitly rejected, wait for space and use a fresh ID. If the coordinator exits, stop remaining workers, keep the partial output separately and start a new run. Prior in-memory records are unavailable after restart.
 
