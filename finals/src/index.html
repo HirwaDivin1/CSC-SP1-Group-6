@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load coordinator · Raian Pial</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+  <div class="row brand"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#044c40"/><path d="M8 16h6q2 0 2-2v-3q0-2 2-2h6M13 16q3 0 3 3v2q0 2 2 2h6" stroke="#a6efba" stroke-width="2"/><g fill="white"><circle cx="8" cy="16" r="3"/><circle cx="24" cy="9" r="3"/><circle cx="24" cy="23" r="3"/></g></svg> Load coordinator</div>
+  <div class="row"><span id="policy"></span><span id="live" class="badge">Connecting</span></div>
+</div></header>
+<main class="wrap">
+<div class="bar title"><h1>Job console</h1><div id="summary"></div></div>
+<div class="grid">
+<section class="submit">
+  <h2>Submit a job</h2>
+  <form id="form">
+    <div class="fields"><label>Job ID<input id="jid" value="J100" required autocomplete="off"></label>
+    <label>Integer list<input id="values" value="[2, 4, 6]" required autocomplete="off"></label></div>
+    <div class="row"><button class="primary" id="submit">Submit job</button>
+      <button type="button" id="lookup">Look up ID</button></div>
+  </form>
+  <div id="reply" role="status">Ready for a list of 1 to 100,000 integers.</div>
+  <div class="bar"><h2>Job record</h2><span id="get"></span></div>
+  <div id="record">Submit a job or look up its ID.</div>
+  <div class="metrics"><div>Count<strong id="count">–</strong></div><div>Sum<strong id="sum">–</strong></div><div>Mean<strong id="mean">–</strong></div></div>
+</section>
+<section class="services">
+  <div class="bar"><h2>Services</h2><div class="row"><span id="mode"></span><button id="toggle" disabled>Resume workers</button></div></div>
+  <div id="queues"></div>
+  <div class="key"><span><i></i>Waiting job</span><span><i class="open"></i>Free slot</span><span>8 waiting slots per service</span></div>
+</section>
+<section>
+  <div class="bar"><h2>Last-slot test</h2><span id="remaining"></span></div>
+  <p id="hint">Pause claims to hold the queues in place.</p>
+  <div class="row"><button id="fill" disabled>Queue 15 jobs</button><button id="race" disabled>Send two requests</button></div>
+  <div id="raceResult" role="status"></div>
+</section>
+<section id="events">
+  <div class="bar"><h2>Activity</h2><span>Newest first</span></div>
+  <div id="log">Waiting for the first request.</div>
+</section>
+</div>
+</main>
+</body></html>
